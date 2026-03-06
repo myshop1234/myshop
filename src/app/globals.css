@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 255 255 255;
+  --card: 248 248 248;
+  --card-content: 252 252 252;
+  --text: 20 20 20;
+  --muted: 120 120 120;
+  --border: 228 228 228;
+  --primary: 20 20 20;
+  --ring: 20 20 20;
+  --header-bg: 248 248 248;
+  --header-border: 228 228 228;
+  --header-text: 20 20 20;
+  --accent: 59 130 246;
+}
+
+.dark {
+  --bg: 6 6 6;
+  --card: 28 28 28;
+  --text: 248 248 248;
+  --muted: 156 156 156;
+  --border: 62 62 62;
+  --primary: 248 248 248;
+  --ring: 248 248 248;
+  --accent: 96 165 250; /* blue-400 for sidebar/vendor accent */
+  --header-bg: 28 28 28;
+  --header-border: 62 62 62;
+  --header-text: 248 248 248;
+  --card-content: 32 32 32;
+}
+
+body {
+  background: rgb(var(--bg));
+  color: rgb(var(--text));
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--border)) 25%,
+    rgb(var(--card)) 50%,
+    rgb(var(--border)) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}

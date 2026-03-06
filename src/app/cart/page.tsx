@@ -1,0 +1,373 @@
+"use client";
+
+import { authedFetch } from "@/lib/authed-fetch";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+type CartItem = {
+  cartItemId: string;
+  productId: string;
+  name: string;
+  price: number;
+  currency: string;
+  quantity: number;
+  storeId: string;
+  imageUrl?: string | null;
+  maxQuantity: number | null;
+};
+
+type CartData = {
+  cartId: string | null;
+  items: CartItem[];
+  subtotal: number;
+  currency: string;
+};
+
+type LoadState = "idle" | "loading" | "loaded" | "unauthorized" | "error";
+
+export default function CartPage() {
+  const router = useRouter();
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [cart, setCart] = useState<CartData | null>(null);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [checkoutDebug, setCheckoutDebug] = useState<unknown>(null);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [updatingProductId, setUpdatingProductId] = useState<string | null>(null);
+  const [quantityMessage, setQuantityMessage] = useState<{ productId: string; text: string } | null>(null);
+  const [draftQuantities, setDraftQuantities] = useState<Record<string, number>>({});
+
+  const refetchCart = () => {
+    authedFetch("/api/cart")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: CartData | null) => {
+        if (data) setCart(data);
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoadState("loading");
+    authedFetch("/api/cart")
+      .then((res) => {
+        if (cancelled) return;
+        if (res.status === 401) {
+          setLoadState("unauthorized");
+          return;
+        }
+        if (!res.ok) {
+          setLoadState("error");
+          return;
+        }
+        return res.json();
+      })
+      .then((data: CartData | undefined) => {
+        if (cancelled || data === undefined) return;
+        setCart(data);
+        setLoadState("loaded");
+      })
+      .catch(() => {
+        if (!cancelled) setLoadState("error");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener("cart-updated", refetchCart);
+    return () => window.removeEventListener("cart-updated", refetchCart);
+  }, []);
+
+  async function handleSetQuantity(item: CartItem, newQuantity: number) {
+    if (newQuantity < 0) return;
+    setUpdatingProductId(item.productId);
+    setQuantityMessage(null);
+    try {
+      const res = await authedFetch("/api/cart/set", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: item.productId,
+          quantity: newQuantity,
+        }),
+      });
+      const data = await res.json().catch(() => ({})) as { quantity?: number; error?: string };
+      const returnedQty = typeof data?.quantity === "number" ? data.quantity : undefined;
+      if (res.ok && typeof returnedQty === "number") {
+        const finalQty = returnedQty;
+        setCart((prev) => {
+          if (!prev) return prev;
+          if (finalQty === 0) {
+            const nextItems = prev.items.filter((i) => i.productId !== item.productId);
+            const subtotal = nextItems.reduce((s, i) => s + i.price * i.quantity, 0);
+            return {
+              ...prev,
+              items: nextItems,
+              subtotal: Math.round(subtotal * 100) / 100,
+            };
+          }
+          const nextItems = prev.items.map((i) =>
+            i.productId === item.productId ? { ...i, quantity: finalQty } : i
+          );
+          const subtotal = nextItems.reduce((s, i) => s + i.price * i.quantity, 0);
+          return {
+            ...prev,
+            items: nextItems,
+            subtotal: Math.round(subtotal * 100) / 100,
+          };
+        });
+        setDraftQuantities((prev) => {
+          const next = { ...prev };
+          delete next[item.productId];
+          return next;
+        });
+        window.dispatchEvent(new Event("cart-updated"));
+      } else {
+        const msg = (data?.error ?? "Failed to update") as string;
+        setQuantityMessage({ productId: item.productId, text: msg });
+      }
+    } catch {
+      setQuantityMessage({ productId: item.productId, text: "Failed to update" });
+    } finally {
+      setUpdatingProductId(null);
+    }
+  }
+
+  async function submitDraftQuantity(item: CartItem) {
+    const draft = draftQuantities[item.productId];
+    setDraftQuantities((prev) => {
+      const next = { ...prev };
+      delete next[item.productId];
+      return next;
+    });
+    if (draft === undefined) return;
+    const qty = Math.max(0, Math.floor(Number(draft)));
+    if (qty === item.quantity) return;
+    await handleSetQuantity(item, qty);
+  }
+
+  async function handleCheckout() {
+    setCheckoutError(null);
+    setCheckoutDebug(null);
+    setCheckoutLoading(true);
+    try {
+      const res = await authedFetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      const text = await res.text();
+      let data: { error?: string; debug?: unknown; parentOrderId?: string } | null = null;
+      if (text) {
+        try {
+          data = JSON.parse(text) as { error?: string; debug?: unknown; parentOrderId?: string };
+        } catch {
+          data = null;
+        }
+      }
+      if (res.status === 401) {
+        setCheckoutError("Please sign in");
+        return;
+      }
+      if (res.ok && data?.parentOrderId) {
+        window.dispatchEvent(new Event("cart-updated"));
+        router.push(`/checkout/success?parentOrderId=${encodeURIComponent(data.parentOrderId)}`);
+      } else {
+        setCheckoutError(`Checkout failed (${res.status}) - ${data?.error ?? "Unknown"}`);
+        setCheckoutDebug(data?.debug ?? null);
+      }
+    } catch {
+      setCheckoutError("Checkout failed");
+    } finally {
+      setCheckoutLoading(false);
+    }
+  }
+
+  if (loadState === "loading") {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10">
+        <p className="text-[rgb(var(--muted))]">Loading…</p>
+      </div>
+    );
+  }
+
+  if (loadState === "unauthorized") {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10">
+        <h1 className="mb-6 text-2xl font-bold text-[rgb(var(--text))]">Cart</h1>
+        <p className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 text-[rgb(var(--muted))]">
+          Please sign in
+        </p>
+        <div className="mt-4 flex gap-4">
+          <Link
+            href="/auth"
+            className="text-sm font-medium text-[rgb(var(--primary))] hover:underline"
+          >
+            Sign in
+          </Link>
+          <Link
+            href="/shop"
+            className="text-sm font-medium text-[rgb(var(--primary))] hover:underline"
+          >
+            Back to shop
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadState === "error") {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10">
+        <h1 className="mb-6 text-2xl font-bold text-[rgb(var(--text))]">Cart</h1>
+        <p className="text-[rgb(var(--muted))]">Something went wrong. Try again later.</p>
+        <Link
+          href="/shop"
+          className="mt-4 inline-block text-sm font-medium text-[rgb(var(--primary))] hover:underline"
+        >
+          Back to shop
+        </Link>
+      </div>
+    );
+  }
+
+  const items = cart?.items ?? [];
+  const isEmpty = items.length === 0;
+  const subtotal = cart?.subtotal ?? 0;
+  const currency = cart?.currency ?? "USD";
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-10">
+      <h1 className="mb-8 border-b border-[rgb(var(--border))]/60 pb-6 text-3xl font-bold tracking-tight text-[rgb(var(--text))]">
+        Cart
+      </h1>
+
+      {isEmpty ? (
+        <div className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-12 text-center shadow-sm">
+          <p className="text-[rgb(var(--muted))]">Your cart is empty</p>
+          <Link
+            href="/shop"
+            className="mt-6 inline-block rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-medium text-[rgb(var(--bg))] transition hover:opacity-90"
+          >
+            Back to shop
+          </Link>
+        </div>
+      ) : (
+        <>
+          <ul className="space-y-4">
+            {items.map((item) => {
+              const lineTotal = item.price * item.quantity;
+              const atMax = item.maxQuantity != null && item.quantity >= item.maxQuantity;
+              const updating = updatingProductId === item.productId;
+              const msg = quantityMessage?.productId === item.productId ? quantityMessage.text : null;
+              return (
+                <li
+                  key={item.cartItemId}
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-5 shadow-sm"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold text-[rgb(var(--text))]">{item.name}</p>
+                    <p className="text-sm text-[rgb(var(--muted))]">
+                      {item.price.toFixed(2)} {item.currency} × {item.quantity}
+                    </p>
+                    {msg && (
+                      <p className="mt-1 text-xs text-amber-600 dark:text-amber-400" role="alert">
+                        {msg}
+                      </p>
+                    )}
+                    {atMax && !msg && (
+                      <p className="mt-1 text-xs text-[rgb(var(--muted))]">Max stock reached</p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1 rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50">
+                      <button
+                        type="button"
+                        aria-label="Decrease quantity"
+                        disabled={updating}
+                        onClick={() => handleSetQuantity(item, item.quantity - 1)}
+                        className="flex h-9 w-9 items-center justify-center rounded-l-md text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/30 disabled:opacity-50 disabled:hover:bg-transparent"
+                      >
+                        −
+                      </button>
+                      <input
+                        type="number"
+                        min={0}
+                        step={1}
+                        value={draftQuantities[item.productId] ?? item.quantity}
+                        onChange={(e) => {
+                          const v = Math.max(0, parseInt(e.target.value, 10) || 0);
+                          setDraftQuantities((prev) => ({ ...prev, [item.productId]: v }));
+                        }}
+                        onBlur={() => submitDraftQuantity(item)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            (e.currentTarget as HTMLInputElement).blur();
+                          }
+                        }}
+                        disabled={updating}
+                        aria-label="Quantity"
+                        className="w-12 border-0 bg-transparent py-1 text-center text-sm font-medium text-[rgb(var(--text))] [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none focus:outline-none disabled:opacity-50"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Increase quantity"
+                        disabled={updating || atMax}
+                        onClick={() => handleSetQuantity(item, item.quantity + 1)}
+                        className="flex h-9 w-9 items-center justify-center rounded-r-md text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/30 disabled:opacity-50 disabled:hover:bg-transparent"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <p className="font-semibold text-[rgb(var(--text))]">
+                      {lineTotal.toFixed(2)} {item.currency}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="mt-6 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 shadow-sm">
+            <p className="text-xl font-bold text-[rgb(var(--text))]">
+              Subtotal: {subtotal.toFixed(2)} {currency}
+            </p>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-4">
+            <button
+              type="button"
+              onClick={handleCheckout}
+              disabled={checkoutLoading}
+              className="w-full rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-bold text-[rgb(var(--bg))] transition hover:opacity-90 disabled:opacity-50"
+            >
+              {checkoutLoading ? "Checkout…" : "Checkout"}
+            </button>
+            <Link
+              href="/shop"
+              className="text-center text-sm font-medium text-[rgb(var(--muted))] hover:text-[rgb(var(--text))]"
+            >
+              Continue shopping
+            </Link>
+          </div>
+
+          {checkoutError && (
+            <>
+              <p className="mt-4 text-sm text-red-600" role="alert">
+                {checkoutError}
+              </p>
+              {checkoutDebug != null && (
+                <pre className="mt-2 text-xs text-[rgb(var(--muted))] overflow-auto whitespace-pre-wrap break-words">
+                  {JSON.stringify(checkoutDebug, null, 2)}
+                </pre>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
