@@ -1,5 +1,14 @@
 import { NextResponse } from "next/server";
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Returns true if value is a non-empty string that matches UUID v4 format.
+ */
+export function isValidUUID(s: unknown): s is string {
+  return typeof s === "string" && s.trim() !== "" && UUID_REGEX.test(s.trim());
+}
+
 /**
  * Returns true when DEBUG_API=1 (safe to include debug payload in API error responses).
  */

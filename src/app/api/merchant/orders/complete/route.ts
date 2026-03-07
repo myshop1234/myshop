@@ -85,6 +85,9 @@ export async function POST(request: Request) {
       return jsonError("Order must be paid before completing", 400);
     }
 
+    if (order.status === "completed") {
+      return NextResponse.json({ success: true });
+    }
     if (order.status !== "processing") {
       return jsonError("Order must be processing to mark completed", 400);
     }

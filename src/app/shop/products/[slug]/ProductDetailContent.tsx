@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useLocale } from "@/app/components/LocaleProvider";
 import { AddToCartButton } from "./AddToCartButton";
 
@@ -26,67 +27,162 @@ export function ProductDetailContent({
   store?: StoreInfo | null;
 }) {
   const { t } = useLocale();
+  const [quantity, setQuantity] = useState(1);
+
+  const maxQty = 99;
+  const qty = Math.max(1, Math.min(maxQty, quantity));
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-7xl min-w-0 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Link
         href="/shop"
-        className="mb-6 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[rgb(var(--muted))] transition hover:bg-[rgb(var(--card))] hover:text-[rgb(var(--text))]"
+        className="mb-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--muted))] transition-all duration-200 hover:border-[rgb(var(--border))]/80 hover:bg-[rgb(var(--border))]/10 hover:text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] sm:mb-8"
       >
         ← {t("backToShop")}
       </Link>
-      <div className="flex flex-col gap-8 overflow-hidden rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] shadow-sm md:flex-row">
-        <div className="flex-shrink-0 md:w-1/2">
-          <div className="aspect-square overflow-hidden bg-[rgb(var(--card))]">
-            <div className="flex h-full w-full items-center justify-center text-8xl text-[rgb(var(--muted))]">
-              📦
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+        {/* Left column: product image */}
+        <div className="lg:col-span-4">
+          <div className="overflow-hidden rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] shadow-sm">
+            <div className="aspect-square flex min-h-[200px] items-center justify-center p-6">
+              <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-[rgb(var(--bg))]/60 text-5xl text-[rgb(var(--muted))]/50" aria-hidden>
+                📦
+              </span>
             </div>
           </div>
         </div>
-        <div className="flex flex-col justify-center p-8">
+
+        {/* Middle column: vendor block, title, info table, description */}
+        <div className="min-w-0 lg:col-span-5">
           {store && (
-            <p className="mb-1 flex flex-wrap items-center gap-2 text-sm text-[rgb(var(--muted))]">
-              <Link
-                href={`/store/${store.slug}`}
-                className="font-medium text-[rgb(var(--text))] hover:text-[rgb(var(--primary))] hover:underline"
-              >
-                {store.name}
-              </Link>
-              {store.is_verified && (
-                <span className="rounded bg-green-600/20 px-1.5 py-0.5 text-xs font-medium text-green-500">
-                  Verified
-                </span>
-              )}
-            </p>
+            <div className="mb-4 rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--card))]/50 px-4 py-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/store/${store.slug}`}
+                  className="font-medium text-[rgb(var(--text))] transition-colors duration-200 hover:text-[rgb(var(--primary))] hover:underline focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] rounded-lg"
+                >
+                  {store.name}
+                </Link>
+                {store.is_verified && (
+                  <span className="rounded-lg bg-green-600/20 px-2 py-0.5 text-xs font-medium text-green-400">
+                    Verified
+                  </span>
+                )}
+                <Link
+                  href={`/store/${store.slug}`}
+                  className="ml-auto text-sm font-medium text-[rgb(var(--primary))] transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
+                >
+                  {t("visitStore")}
+                </Link>
+              </div>
+            </div>
           )}
-          {store && (
-            <Link
-              href={`/store/${store.slug}`}
-              className="mt-2 inline-flex w-fit items-center gap-2 rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--card))] px-4 py-2 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/30"
-            >
-              Visit Store
-            </Link>
-          )}
-          <h1 className="mt-2 text-3xl font-bold text-[rgb(var(--text))]">
+
+          <h1 className="text-xl font-bold tracking-tight text-[rgb(var(--text))] sm:text-2xl lg:text-3xl break-words">
             {product.name}
           </h1>
+
+          {/* Product information table */}
+          <div className="mt-6 rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--card))]/50 overflow-hidden">
+            <table className="w-full text-sm">
+              <tbody className="divide-y divide-[rgb(var(--border))]/50">
+                <tr>
+                  <td className="py-3 pl-4 font-medium text-[rgb(var(--muted))]">Price</td>
+                  <td className="py-3 pr-4 text-right font-semibold text-[rgb(var(--text))]">
+                    {Number(product.price).toFixed(2)} {product.currency}
+                  </td>
+                </tr>
+                {store && (
+                  <tr>
+                    <td className="py-3 pl-4 font-medium text-[rgb(var(--muted))]">Vendor</td>
+                    <td className="py-3 pr-4 text-right">
+                      <Link href={`/store/${store.slug}`} className="text-[rgb(var(--primary))] hover:underline">
+                        {store.name}
+                      </Link>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
           {product.description && (
-            <p className="mt-5 leading-relaxed text-[rgb(var(--text))]">
-              {product.description}
-            </p>
+            <div className="mt-6 rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--bg))]/30 px-5 py-4">
+              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-[rgb(var(--muted))]">
+                Description
+              </h2>
+              <p className="leading-relaxed text-[rgb(var(--text))]">
+                {product.description}
+              </p>
+            </div>
           )}
-          <p className="mt-6 text-3xl font-bold text-[rgb(var(--text))]">
-            {Number(product.price).toFixed(2)} {product.currency}
-          </p>
-          <AddToCartButton
-            product={{
-              id: product.id,
-              slug: product.id,
-              name_ar: product.name,
-              price_iqd: product.price,
-            }}
-            className="mt-6 w-full rounded-xl bg-[rgb(var(--primary))] px-6 py-4 font-bold text-[rgb(var(--bg))] shadow-lg transition hover:opacity-90 md:w-auto"
-          />
+
+        </div>
+
+        {/* Right column: sticky buy box */}
+        <div className="lg:col-span-3">
+          <div className="lg:sticky lg:top-24 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] p-5 shadow-sm">
+            <p className="text-2xl font-bold text-[rgb(var(--primary))]">
+              {Number(product.price).toFixed(2)} {product.currency}
+            </p>
+
+            <div className="mt-4">
+              <label htmlFor="qty-slug" className="mb-1.5 block text-sm font-medium text-[rgb(var(--muted))]">
+                {t("quantity")}
+              </label>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label={t("decreaseQuantity")}
+                  onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
+                  className="flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--bg))]/50 text-[rgb(var(--text))] text-lg transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
+                >
+                  −
+                </button>
+                <input
+                  id="qty-slug"
+                  type="number"
+                  min={1}
+                  max={maxQty}
+                  value={qty}
+                  onChange={(e) => setQuantity(Math.max(1, Math.min(maxQty, parseInt(e.target.value, 10) || 1)))}
+                  className="h-11 min-h-[44px] w-16 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] px-2 text-center text-base font-medium text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
+                />
+                <button
+                  type="button"
+                  aria-label={t("increaseQuantity")}
+                  onClick={() => setQuantity((prev) => Math.min(maxQty, prev + 1))}
+                  className="flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--bg))]/50 text-[rgb(var(--text))] text-lg transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-5 space-y-3">
+              <AddToCartButton
+                product={{
+                  id: product.id,
+                  slug: product.id,
+                  name_ar: product.name,
+                  price_iqd: product.price,
+                }}
+                quantity={qty}
+                className="w-full min-h-[48px] rounded-xl bg-[rgb(var(--primary))] px-6 py-3.5 text-base font-semibold text-[rgb(var(--bg))] shadow-md transition-all duration-200 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
+              />
+              <Link
+                href="/shop/cart"
+                className="flex w-full min-h-[48px] items-center justify-center rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] px-6 py-3.5 text-base font-medium text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
+              >
+                {t("buyNow")}
+              </Link>
+            </div>
+
+            <p className="mt-4 text-xs text-[rgb(var(--muted))]">
+              {t("protectionText")}
+            </p>
+          </div>
         </div>
       </div>
     </div>

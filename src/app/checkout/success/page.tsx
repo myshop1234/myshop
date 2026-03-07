@@ -69,14 +69,14 @@ function CheckoutSuccessContent() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <div className="mx-auto max-w-2xl min-w-0 px-4 py-6 sm:py-10">
       <div className="mb-6 flex flex-wrap items-center gap-4">
-        <Link href="/cart" className="text-sm font-medium text-[rgb(var(--primary))] hover:underline">
+        <Link href="/cart" className="min-h-[44px] inline-flex items-center text-sm font-medium text-[rgb(var(--primary))] hover:underline">
           ← Cart
         </Link>
       </div>
 
-      <h1 className="mb-6 text-2xl font-bold tracking-tight text-[rgb(var(--text))]">
+      <h1 className="mb-6 text-xl font-bold tracking-tight text-[rgb(var(--text))] sm:text-2xl">
         Complete payment
       </h1>
 
@@ -95,7 +95,7 @@ function CheckoutSuccessContent() {
             type="button"
             onClick={handlePay}
             disabled={payLoading}
-            className="mt-4 w-full rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-medium text-[rgb(var(--bg))] transition hover:opacity-90 disabled:opacity-50"
+            className="mt-4 w-full min-h-[48px] rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-medium text-[rgb(var(--bg))] transition hover:opacity-90 disabled:opacity-50"
           >
             {payLoading ? "…" : "Pay now"}
           </button>

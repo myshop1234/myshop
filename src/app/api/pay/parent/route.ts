@@ -1,10 +1,16 @@
 import { jsonError, normalizeSupabaseError } from "@/lib/api-errors";
-import { NextResponse } from "next/server";
+import {
+  checkRateLimit,
+  getRateLimitKey,
+  LIMITS,
+  WINDOW_MS,
+} from "@/lib/rate-limit";
 import {
   createSupabaseServerClient,
   getAccessTokenFromRequest,
   getSupabaseUser,
 } from "@/lib/supabase-server";
+import { NextResponse } from "next/server";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -17,6 +23,11 @@ export async function POST(request: Request) {
     const user = await getSupabaseUser(request);
     if (!user) {
       return jsonError("Unauthorized", 401);
+    }
+
+    const key = getRateLimitKey(request, "pay", user.id);
+    if (checkRateLimit(key, LIMITS.pay, WINDOW_MS)) {
+      return jsonError("Too many requests. Try again later.", 429);
     }
 
     const token = getAccessTokenFromRequest(request);

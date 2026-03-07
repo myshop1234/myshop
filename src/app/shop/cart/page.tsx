@@ -130,7 +130,7 @@ export default function CartPage() {
 
   if (loadState === "loading") {
     return (
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto max-w-2xl min-w-0 px-4 sm:px-0">
         <p className="text-[rgb(var(--muted))]">…</p>
       </div>
     );
@@ -138,8 +138,8 @@ export default function CartPage() {
 
   if (loadState === "unauthorized") {
     return (
-      <div className="mx-auto max-w-2xl">
-        <h1 className="mb-6 border-b border-[rgb(var(--border))]/60 pb-6 text-3xl font-bold tracking-tight text-[rgb(var(--text))]">
+      <div className="mx-auto max-w-2xl min-w-0 px-4 sm:px-0">
+        <h1 className="mb-6 border-b border-[rgb(var(--border))]/60 pb-4 text-2xl font-bold tracking-tight text-[rgb(var(--text))] sm:pb-6 sm:text-3xl">
           {t("cartTitle")}
         </h1>
         <div className="rounded-2xl border-2 border-dashed border-[rgb(var(--border))] bg-[rgb(var(--card))] p-12 text-center shadow-sm">
@@ -165,8 +165,8 @@ export default function CartPage() {
 
   if (loadState === "error") {
     return (
-      <div className="mx-auto max-w-2xl">
-        <h1 className="mb-6 border-b border-[rgb(var(--border))]/60 pb-6 text-3xl font-bold tracking-tight text-[rgb(var(--text))]">
+      <div className="mx-auto max-w-2xl min-w-0 px-4 sm:px-0">
+        <h1 className="mb-6 border-b border-[rgb(var(--border))]/60 pb-4 text-2xl font-bold tracking-tight text-[rgb(var(--text))] sm:pb-6 sm:text-3xl">
           {t("cartTitle")}
         </h1>
         <div className="rounded-2xl border-2 border-dashed border-[rgb(var(--border))] bg-[rgb(var(--card))] p-12 text-center shadow-sm">
@@ -188,8 +188,8 @@ export default function CartPage() {
   const currency = cart?.currency ?? "USD";
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="mb-8 border-b border-[rgb(var(--border))]/60 pb-6 text-3xl font-bold tracking-tight text-[rgb(var(--text))]">
+    <div className="mx-auto max-w-2xl min-w-0 px-4 sm:px-0">
+      <h1 className="mb-6 border-b border-[rgb(var(--border))]/60 pb-4 text-2xl font-bold tracking-tight text-[rgb(var(--text))] sm:mb-8 sm:pb-6 sm:text-3xl">
         {t("cartTitle")}
       </h1>
       {isEmpty ? (
@@ -212,7 +212,7 @@ export default function CartPage() {
                 className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-5 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="font-bold text-[rgb(var(--text))]">{item.name}</p>
+                  <p className="font-bold text-[rgb(var(--text))] break-words">{item.name}</p>
                   <p className="font-medium text-[rgb(var(--text))]">
                     <span dir="ltr">{item.price.toLocaleString("en-US")} {item.currency} × {item.quantity}</span>
                   </p>
@@ -285,7 +285,7 @@ export default function CartPage() {
                       setQuantity(item, 0);
                     }}
                     disabled={isUpdating}
-                    className="rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-[44px] rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {t("remove")}
                   </button>
@@ -306,16 +306,16 @@ export default function CartPage() {
               {actionError}
             </p>
           )}
-          <div className="flex flex-wrap gap-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
             <Link
               href="/shop"
-              className="rounded-xl border-2 border-[rgb(var(--border))] px-6 py-3 font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--card))]"
+              className="min-h-[48px] w-full flex items-center justify-center rounded-xl border-2 border-[rgb(var(--border))] px-6 py-3 font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--card))] sm:w-auto"
             >
               {t("continueShopping")}
             </Link>
             <Link
               href="/cart"
-              className="rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-bold text-[rgb(var(--bg))] shadow-lg transition hover:opacity-90"
+              className="min-h-[48px] w-full flex items-center justify-center rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-bold text-[rgb(var(--bg))] shadow-lg transition hover:opacity-90 sm:w-auto"
             >
               {t("checkout")}
             </Link>

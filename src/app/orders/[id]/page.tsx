@@ -62,7 +62,7 @@ function StoreReviewForm({
             key={n}
             type="button"
             onClick={() => setRating(n)}
-            className={`h-9 w-9 rounded-lg border text-sm font-medium transition ${
+            className={`h-11 w-11 min-h-[44px] min-w-[44px] rounded-lg border text-sm font-medium transition ${
               rating === n
                 ? "border-[rgb(var(--primary))] bg-[rgb(var(--primary))]/20 text-[rgb(var(--primary))]"
                 : "border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50 text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/30"
@@ -81,7 +81,7 @@ function StoreReviewForm({
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           rows={2}
-          className="w-full rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50 px-3 py-2 text-sm text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--primary))]/50"
+          className="min-h-[44px] w-full rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50 px-3 py-2.5 text-base text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--primary))]/50 sm:text-sm"
           placeholder="Your experience…"
         />
       </div>
@@ -94,7 +94,7 @@ function StoreReviewForm({
         type="button"
         disabled={submitting || rating === null}
         onClick={() => rating !== null && onSubmit(rating, comment)}
-        className="rounded-xl bg-[rgb(var(--primary))] px-4 py-2 text-sm font-medium text-[rgb(var(--bg))] transition hover:opacity-90 disabled:opacity-50"
+        className="min-h-[44px] rounded-xl bg-[rgb(var(--primary))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--bg))] transition hover:opacity-90 disabled:opacity-50"
       >
         {submitting ? "Submitting…" : "Submit review"}
       </button>
@@ -122,7 +122,7 @@ function ProductReviewForm({
             key={n}
             type="button"
             onClick={() => setRating(n)}
-            className={`h-8 w-8 rounded-md border text-xs font-medium transition ${
+            className={`h-10 w-10 min-h-[44px] min-w-[44px] rounded-md border text-sm font-medium transition sm:h-8 sm:min-h-0 sm:min-w-0 sm:w-8 sm:text-xs ${
               rating === n
                 ? "border-[rgb(var(--primary))] bg-[rgb(var(--primary))]/20 text-[rgb(var(--primary))]"
                 : "border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50 text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/30"
@@ -136,7 +136,7 @@ function ProductReviewForm({
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         rows={2}
-        className="w-full rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50 px-3 py-2 text-sm text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--primary))]/50"
+        className="min-h-[44px] w-full rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50 px-3 py-2.5 text-base text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--primary))]/50 sm:text-sm"
         placeholder="Comment (optional)"
       />
       {error && (
@@ -148,7 +148,7 @@ function ProductReviewForm({
         type="button"
         disabled={submitting || rating === null}
         onClick={() => rating !== null && onSubmit(rating, comment)}
-        className="rounded-lg bg-[rgb(var(--primary))] px-3 py-1.5 text-sm font-medium text-[rgb(var(--bg))] transition hover:opacity-90 disabled:opacity-50"
+        className="min-h-[44px] rounded-lg bg-[rgb(var(--primary))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--bg))] transition hover:opacity-90 disabled:opacity-50"
       >
         {submitting ? "…" : "Submit"}
       </button>
@@ -346,14 +346,14 @@ export default function OrderDetailPage() {
   if (!order) return null;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-4xl min-w-0 px-4 py-6 sm:py-10">
       <div className="mb-6 flex flex-wrap items-center gap-4">
-        <Link href="/orders" className="text-sm font-medium text-[rgb(var(--primary))] hover:underline">
+        <Link href="/orders" className="min-h-[44px] inline-flex items-center text-sm font-medium text-[rgb(var(--primary))] hover:underline">
           ← Orders
         </Link>
       </div>
 
-      <h1 className="mb-4 text-2xl font-bold tracking-tight text-[rgb(var(--text))]">
+      <h1 className="mb-4 text-xl font-bold tracking-tight text-[rgb(var(--text))] break-all sm:text-2xl">
         Order #{shortId(order.id)}
       </h1>
 

@@ -15,14 +15,17 @@ const CART_UPDATED_EVENT = "cart-updated";
 
 export function AddToCartButton({
   product,
+  quantity: quantityProp = 1,
   className = "",
 }: {
   product: Product;
+  quantity?: number;
   className?: string;
 }) {
   const { t } = useLocale();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<"added" | "signin" | "failed" | null>(null);
+  const quantity = Math.max(1, Math.min(10000, Math.floor(Number(quantityProp) || 1)));
 
   async function handleClick() {
     if (loading) return;
@@ -32,7 +35,7 @@ export function AddToCartButton({
       const res = await authedFetch("/api/cart/add", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId: product.id, quantity: 1 }),
+        body: JSON.stringify({ productId: product.id, quantity }),
       });
       if (res.ok) {
         setMessage("added");

@@ -1,16 +1,27 @@
 import { jsonError, normalizeSupabaseError } from "@/lib/api-errors";
-import { NextResponse } from "next/server";
+import {
+  checkRateLimit,
+  getRateLimitKey,
+  LIMITS,
+  WINDOW_MS,
+} from "@/lib/rate-limit";
 import {
   createSupabaseServerClient,
   getAccessTokenFromRequest,
   getSupabaseUser,
 } from "@/lib/supabase-server";
+import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
     const user = await getSupabaseUser(request);
     if (!user) {
       return jsonError("Unauthorized", 401);
+    }
+
+    const key = getRateLimitKey(request, "checkout", user.id);
+    if (checkRateLimit(key, LIMITS.checkout, WINDOW_MS)) {
+      return jsonError("Too many requests. Try again later.", 429);
     }
 
     const token = getAccessTokenFromRequest(request);
@@ -28,6 +39,9 @@ export async function POST(request: Request) {
       }
       if (msg === "No active cart found") {
         return jsonError("No active cart", 400);
+      }
+      if (msg === "Insufficient stock") {
+        return jsonError("Insufficient stock", 400);
       }
       return jsonError("Checkout failed", 500, normalizeSupabaseError(error));
     }

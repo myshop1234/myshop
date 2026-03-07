@@ -1,5 +1,8 @@
-import { redirect } from "next/navigation";
+import { getFeaturedProducts } from "@/lib/featured-products";
+import { HomePageView } from "./HomePageView";
 
-export default function HomePage() {
-  redirect("/shop");
+export default async function HomePage() {
+  const featuredProducts = await getFeaturedProducts();
+
+  return <HomePageView featuredProducts={featuredProducts} />;
 }

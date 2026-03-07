@@ -1,4 +1,4 @@
-import { jsonError, normalizeSupabaseError } from "@/lib/api-errors";
+import { isValidUUID, jsonError, normalizeSupabaseError } from "@/lib/api-errors";
 import { NextResponse } from "next/server";
 import {
   createSupabaseServerClient,
@@ -37,8 +37,8 @@ export async function POST(request: Request) {
 
     const body = await request.json().catch(() => ({}));
     const id = typeof body?.id === "string" ? body.id.trim() : "";
-    if (!id) {
-      return jsonError("id required", 400);
+    if (!isValidUUID(id)) {
+      return jsonError("id is required and must be a valid UUID", 400);
     }
 
     const { error } = await supabase.rpc("approve_payout_request", {

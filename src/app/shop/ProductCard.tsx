@@ -41,60 +41,44 @@ export function ProductCard({ product: p, topBadge = false, newBadge = false }: 
 
   const cardContent = (
     <>
-      {/* Top: image section */}
-      <div className="relative aspect-square overflow-hidden bg-[rgb(var(--card))]">
-        <span className="flex h-full w-full items-center justify-center text-5xl text-[rgb(var(--muted))] transition duration-200 ease-out group-hover:scale-[1.02]">
+      {/* Image section: 1:1 aspect, larger area */}
+      <div className="relative aspect-square overflow-hidden rounded-t-xl bg-[rgb(var(--card))]">
+        <span className="flex h-full w-full items-center justify-center text-6xl text-[rgb(var(--muted))]/60 transition-transform duration-200 ease-out group-hover:scale-110">
           📦
         </span>
-        <div className="absolute left-2 top-2 flex flex-wrap gap-1.5">
+        {/* Badges on top-left of image */}
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {(p.reviews_count ?? 0) > 0 && (
+            <span className="rounded-lg bg-black/60 px-2 py-1 text-xs font-medium text-amber-300 backdrop-blur-sm">
+              ★ {Number(p.avg_rating ?? 0).toFixed(1)}
+            </span>
+          )}
           {outOfStock && (
-            <span className="rounded-md bg-red-600/90 px-2 py-0.5 text-xs font-medium text-white">
+            <span className="rounded-lg bg-red-600/90 px-2 py-1 text-xs font-medium text-white">
               {t("outOfStock")}
             </span>
           )}
           {lowStock && !outOfStock && (
-            <span className="rounded-md bg-amber-600/90 px-2 py-0.5 text-xs font-medium text-white">
+            <span className="rounded-lg bg-amber-600/90 px-2 py-1 text-xs font-medium text-white">
               {t("lowStockLeft", stock!)}
             </span>
           )}
           {newBadge && (
-            <span className="rounded-md bg-[rgb(var(--primary))]/90 px-2 py-0.5 text-xs font-medium text-[rgb(var(--bg))]">
+            <span className="rounded-lg bg-[rgb(var(--primary))]/90 px-2 py-1 text-xs font-medium text-[rgb(var(--bg))]">
               {t("badgeNew")}
             </span>
           )}
           {topBadge && (
-            <span className="rounded-md bg-[rgb(var(--primary))]/80 px-2 py-0.5 text-xs font-medium text-[rgb(var(--bg))]">
+            <span className="rounded-lg bg-[rgb(var(--primary))]/80 px-2 py-1 text-xs font-medium text-[rgb(var(--bg))]">
               {t("badgeTop")}
             </span>
           )}
         </div>
       </div>
 
-      <div className="flex flex-col gap-1.5 border-t border-[rgb(var(--border))]/80 bg-[rgb(var(--card-content))] p-4">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <p className="flex items-center gap-1 text-sm font-medium text-[rgb(var(--text))]">
-            <span className="text-amber-500" aria-hidden>⭐️</span>
-            <span>
-              {(p.reviews_count ?? 0) > 0
-                ? `${Number(p.avg_rating ?? 0).toFixed(1)} (${p.reviews_count})`
-                : "—"}
-            </span>
-          </p>
-          {storeBadge && (
-            <span
-              className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                storeBadge.color === "gold"
-                  ? "bg-amber-500/20 text-amber-400"
-                  : storeBadge.color === "green"
-                    ? "bg-green-600/20 text-green-400"
-                    : "bg-blue-600/20 text-blue-400"
-              }`}
-            >
-              {storeBadge.label}
-            </span>
-          )}
-        </div>
-        <p className="line-clamp-2 text-base font-semibold text-[rgb(var(--text))] leading-snug">
+      {/* Content: fixed structure for consistent height */}
+      <div className="flex min-h-[140px] flex-col gap-2 border-t border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] p-4">
+        <p className="line-clamp-2 text-sm font-semibold leading-snug text-[rgb(var(--text))]">
           {p.name}
         </p>
         {p.store_slug && (
@@ -102,7 +86,7 @@ export function ProductCard({ product: p, topBadge = false, newBadge = false }: 
             <span
               role="link"
               tabIndex={0}
-              className="cursor-pointer hover:text-[rgb(var(--primary))] hover:underline"
+              className="cursor-pointer transition-colors duration-200 hover:text-[rgb(var(--primary))] hover:underline"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -119,7 +103,20 @@ export function ProductCard({ product: p, topBadge = false, newBadge = false }: 
             </span>
           </p>
         )}
-        <p className="mt-0.5 text-base font-bold text-[rgb(var(--text))]">
+        {storeBadge && (
+          <span
+            className={`w-fit rounded-full px-2 py-0.5 text-xs font-medium ${
+              storeBadge.color === "gold"
+                ? "bg-amber-500/20 text-amber-400"
+                : storeBadge.color === "green"
+                  ? "bg-green-600/20 text-green-400"
+                  : "bg-blue-600/20 text-blue-400"
+            }`}
+          >
+            {storeBadge.label}
+          </span>
+        )}
+        <p className="mt-auto text-xl font-bold text-[rgb(var(--primary))]">
           {Number(p.price).toFixed(2)} {p.currency}
         </p>
       </div>
@@ -127,18 +124,18 @@ export function ProductCard({ product: p, topBadge = false, newBadge = false }: 
   );
 
   const baseClass =
-    "group block overflow-hidden rounded-xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] shadow-sm transition-all duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]";
+    "group block h-full min-w-0 overflow-hidden rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] shadow-sm transition-all duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] hover:scale-[1.02] hover:shadow-lg";
 
   if (outOfStock) {
     return (
-      <div className={`${baseClass} cursor-not-allowed opacity-75`} aria-disabled="true">
+      <div className={`${baseClass} cursor-not-allowed opacity-75 hover:scale-100 hover:shadow-sm`} aria-disabled="true">
         {cardContent}
       </div>
     );
   }
 
   return (
-    <Link href={`/shop/products/${p.id}`} className={`${baseClass} hover:-translate-y-0.5 hover:shadow-lg`}>
+    <Link href={`/shop/products/${p.id}`} className={baseClass}>
       {cardContent}
     </Link>
   );

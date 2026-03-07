@@ -1,6 +1,13 @@
-import { NextResponse } from "next/server";
-import { createSupabaseAdmin } from "@/lib/supabase-admin";
+import { jsonError } from "@/lib/api-errors";
+import {
+  checkRateLimit,
+  getRateLimitKey,
+  LIMITS,
+  WINDOW_MS,
+} from "@/lib/rate-limit";
 import { getValidSession } from "@/lib/session";
+import { createSupabaseAdmin } from "@/lib/supabase-admin";
+import { NextResponse } from "next/server";
 
 const AUTH_BYPASS = true;
 const CURRENCY = "IQD";
@@ -19,6 +26,11 @@ function err(code: string, message: string, status = 500) {
 }
 
 export async function POST(request: Request) {
+  const key = getRateLimitKey(request, "pos", null);
+  if (checkRateLimit(key, LIMITS.pos, WINDOW_MS)) {
+    return jsonError("Too many requests. Try again later.", 429);
+  }
+
   let operatorId: string | null = null;
   const supabase = createSupabaseAdmin();
   if (AUTH_BYPASS) {

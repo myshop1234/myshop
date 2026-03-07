@@ -1,4 +1,4 @@
-import { jsonError, normalizeSupabaseError } from "@/lib/api-errors";
+import { isValidUUID, jsonError, normalizeSupabaseError } from "@/lib/api-errors";
 import { NextResponse } from "next/server";
 import {
   createSupabaseServerClient,
@@ -6,11 +6,7 @@ import {
   getSupabaseUser,
 } from "@/lib/supabase-server";
 
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function isValidUUID(s: unknown): s is string {
-  return typeof s === "string" && UUID_REGEX.test(s.trim());
-}
+const REFUND_REASON_MAX_LENGTH = 500;
 
 export async function POST(request: Request) {
   try {
@@ -43,14 +39,20 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => ({}));
     const orderId = body?.orderId;
     if (!isValidUUID(orderId)) {
-      return jsonError("orderId required", 400);
+      return jsonError("orderId is required and must be a valid UUID", 400);
     }
 
-    const reason = body?.reason != null ? String(body.reason) : null;
+    const reasonRaw = body?.reason != null ? String(body.reason).trim() : "";
+    if (!reasonRaw) {
+      return jsonError("reason is required and cannot be empty", 400);
+    }
+    if (reasonRaw.length > REFUND_REASON_MAX_LENGTH) {
+      return jsonError(`reason must be at most ${REFUND_REASON_MAX_LENGTH} characters`, 400);
+    }
 
     const { error: rpcError } = await supabase.rpc("admin_refund_order", {
       p_order_id: (orderId as string).trim(),
-      p_reason: reason,
+      p_reason: reasonRaw,
     });
 
     if (rpcError) {

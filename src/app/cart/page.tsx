@@ -239,8 +239,8 @@ export default function CartPage() {
   const currency = cart?.currency ?? "USD";
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="mb-8 border-b border-[rgb(var(--border))]/60 pb-6 text-3xl font-bold tracking-tight text-[rgb(var(--text))]">
+    <div className="mx-auto max-w-2xl min-w-0 px-4 py-6 sm:py-10">
+      <h1 className="mb-6 border-b border-[rgb(var(--border))]/60 pb-4 text-2xl font-bold tracking-tight text-[rgb(var(--text))] sm:mb-8 sm:pb-6 sm:text-3xl">
         Cart
       </h1>
 
@@ -268,7 +268,7 @@ export default function CartPage() {
                   className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-5 shadow-sm"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold text-[rgb(var(--text))]">{item.name}</p>
+                    <p className="font-bold text-[rgb(var(--text))] break-words">{item.name}</p>
                     <p className="text-sm text-[rgb(var(--muted))]">
                       {item.price.toFixed(2)} {item.currency} × {item.quantity}
                     </p>
@@ -281,14 +281,14 @@ export default function CartPage() {
                       <p className="mt-1 text-xs text-[rgb(var(--muted))]">Max stock reached</p>
                     )}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1 rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50">
+                  <div className="flex flex-shrink-0 items-center gap-2">
+                    <div className="flex items-center gap-0 rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50">
                       <button
                         type="button"
                         aria-label="Decrease quantity"
                         disabled={updating}
                         onClick={() => handleSetQuantity(item, item.quantity - 1)}
-                        className="flex h-9 w-9 items-center justify-center rounded-l-md text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/30 disabled:opacity-50 disabled:hover:bg-transparent"
+                        className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-l-md text-[rgb(var(--text))] text-lg transition hover:bg-[rgb(var(--border))]/30 disabled:opacity-50 disabled:hover:bg-transparent"
                       >
                         −
                       </button>
@@ -310,14 +310,14 @@ export default function CartPage() {
                         }}
                         disabled={updating}
                         aria-label="Quantity"
-                        className="w-12 border-0 bg-transparent py-1 text-center text-sm font-medium text-[rgb(var(--text))] [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none focus:outline-none disabled:opacity-50"
+                        className="h-11 min-h-[44px] w-12 border-0 bg-transparent py-1 text-center text-base font-medium text-[rgb(var(--text))] [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none focus:outline-none disabled:opacity-50"
                       />
                       <button
                         type="button"
                         aria-label="Increase quantity"
                         disabled={updating || atMax}
                         onClick={() => handleSetQuantity(item, item.quantity + 1)}
-                        className="flex h-9 w-9 items-center justify-center rounded-r-md text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/30 disabled:opacity-50 disabled:hover:bg-transparent"
+                        className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-r-md text-[rgb(var(--text))] text-lg transition hover:bg-[rgb(var(--border))]/30 disabled:opacity-50 disabled:hover:bg-transparent"
                       >
                         +
                       </button>
@@ -342,7 +342,7 @@ export default function CartPage() {
               type="button"
               onClick={handleCheckout}
               disabled={checkoutLoading}
-              className="w-full rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-bold text-[rgb(var(--bg))] transition hover:opacity-90 disabled:opacity-50"
+              className="w-full min-h-[48px] rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-bold text-[rgb(var(--bg))] transition hover:opacity-90 disabled:opacity-50"
             >
               {checkoutLoading ? "Checkout…" : "Checkout"}
             </button>

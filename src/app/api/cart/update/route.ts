@@ -1,10 +1,16 @@
-import { jsonError, normalizeSupabaseError } from "@/lib/api-errors";
-import { NextResponse } from "next/server";
+import { isValidUUID, jsonError, normalizeSupabaseError } from "@/lib/api-errors";
+import {
+  checkRateLimit,
+  getRateLimitKey,
+  LIMITS,
+  WINDOW_MS,
+} from "@/lib/rate-limit";
 import {
   createSupabaseServerClient,
   getAccessTokenFromRequest,
   getSupabaseUser,
 } from "@/lib/supabase-server";
+import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
@@ -13,25 +19,34 @@ export async function POST(request: Request) {
       return jsonError("Unauthorized", 401);
     }
 
+    const key = getRateLimitKey(request, "cart", user.id);
+    if (checkRateLimit(key, LIMITS.cart, WINDOW_MS)) {
+      return jsonError("Too many requests. Try again later.", 429);
+    }
+
     const token = getAccessTokenFromRequest(request);
     if (!token) {
       return jsonError("Unauthorized", 401);
     }
 
     const body = await request.json().catch(() => ({}));
-    const cartItemId =
-      typeof body?.cartItemId === "string" && body.cartItemId.trim() !== ""
-        ? body.cartItemId.trim()
-        : null;
-    const productId =
-      typeof body?.productId === "string" && body.productId.trim() !== ""
-        ? body.productId.trim()
-        : null;
-    const quantity = Math.max(0, Math.floor(Number(body?.quantity)));
+    const cartItemIdRaw =
+      typeof body?.cartItemId === "string" ? body.cartItemId.trim() : "";
+    const productIdRaw =
+      typeof body?.productId === "string" ? body.productId.trim() : "";
+    const cartItemId = cartItemIdRaw !== "" && isValidUUID(cartItemIdRaw) ? cartItemIdRaw : null;
+    const productId = productIdRaw !== "" && isValidUUID(productIdRaw) ? productIdRaw : null;
 
     if (!cartItemId && !productId) {
-      return jsonError("cartItemId or productId is required", 400);
+      return jsonError("cartItemId or productId is required and must be valid UUIDs", 400);
     }
+
+    const rawQty = body?.quantity;
+    const qtyNum = rawQty === undefined || rawQty === null ? 0 : Number(rawQty);
+    if (!Number.isInteger(qtyNum) || qtyNum < 0 || qtyNum > 10000) {
+      return jsonError("quantity must be an integer between 0 and 10000", 400);
+    }
+    const quantity = qtyNum;
 
     const supabase = createSupabaseServerClient(token);
 

@@ -43,25 +43,25 @@ export function FiltersDrawer({ open, onClose, title, children }: FiltersDrawerP
 
   return (
     <div className="fixed inset-0 z-[26]" role="dialog" aria-modal="true" aria-label={title}>
-      {/* Backdrop - click to close */}
+      {/* Backdrop - dark overlay */}
       <button
         type="button"
         onClick={onClose}
-        className="absolute inset-0 bg-[rgb(var(--text))]/40 transition-opacity"
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
         aria-label="Close"
       />
-      {/* Panel - slides from left */}
+      {/* Panel - dark card, rounded right edge */}
       <div
         ref={panelRef}
-        className="absolute left-0 top-0 bottom-0 w-[min(100vw-2rem,280px)] max-w-full overflow-y-auto border-r border-[rgb(var(--border))] bg-[rgb(var(--card))] shadow-xl"
+        className="absolute left-0 top-0 bottom-0 w-[min(100vw-2rem,300px)] max-w-full overflow-y-auto rounded-r-xl border-r border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[rgb(var(--border))] bg-[rgb(var(--card))] px-4 py-3">
-          <span className="text-lg font-semibold text-[rgb(var(--text))]">{title}</span>
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] px-4 py-4">
+          <span className="text-lg font-semibold tracking-tight text-[rgb(var(--text))]">{title}</span>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-[rgb(var(--muted))] transition hover:bg-[rgb(var(--border))]/50 hover:text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[rgb(var(--muted))] transition-all duration-200 hover:bg-[rgb(var(--border))]/40 hover:text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset"
             aria-label="Close"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

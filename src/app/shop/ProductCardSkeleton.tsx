@@ -1,18 +1,21 @@
 "use client";
 
+/**
+ * Skeleton matching ProductCard layout: rounded-xl, aspect-square image, min-h content block.
+ * Uses animate-pulse for subtle loading animation.
+ */
 export function ProductCardSkeleton() {
   return (
     <div
-      className="overflow-hidden rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] shadow-sm"
+      className="overflow-hidden rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] shadow-sm"
       aria-hidden
     >
-      <div className="aspect-square w-full animate-shimmer rounded-none" />
-      <div className="flex flex-col gap-2 p-4">
-        <div className="h-3 w-16 animate-shimmer rounded" />
-        <div className="h-4 w-full max-w-[90%] animate-shimmer rounded" />
-        <div className="h-4 w-full max-w-[70%] animate-shimmer rounded" />
-        <div className="h-3 w-12 animate-shimmer rounded" />
-        <div className="mt-1 h-5 w-20 animate-shimmer rounded" />
+      <div className="aspect-square w-full rounded-t-xl bg-[rgb(var(--muted))]/20 animate-pulse" />
+      <div className="flex min-h-[140px] flex-col gap-2 border-t border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] p-4">
+        <div className="h-4 w-full max-w-[90%] rounded bg-[rgb(var(--muted))]/20 animate-pulse" />
+        <div className="h-4 max-w-[70%] w-full rounded bg-[rgb(var(--muted))]/20 animate-pulse" />
+        <div className="mt-1 h-3 w-16 rounded bg-[rgb(var(--muted))]/20 animate-pulse" />
+        <div className="mt-auto h-6 w-20 rounded bg-[rgb(var(--muted))]/20 animate-pulse" />
       </div>
     </div>
   );

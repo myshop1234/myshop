@@ -223,119 +223,251 @@ export function ProductDetailClient({ data }: { data: Data }) {
     refetchEligibility();
   };
 
+  const maxQty = outOfStock ? 0 : (unlimited ? 99 : Math.max(1, stock ?? 1));
+  const [quantity, setQuantity] = useState(1);
+  const qty = Math.max(1, Math.min(maxQty, quantity));
+
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-7xl min-w-0 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Link
         href="/shop"
-        className="mb-6 inline-block text-sm font-medium text-[rgb(var(--primary))] hover:underline"
+        className="mb-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--muted))] transition-all duration-200 hover:border-[rgb(var(--border))]/80 hover:bg-[rgb(var(--border))]/10 hover:text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] sm:mb-8"
       >
         ← {t("backToShop")}
       </Link>
 
-      {/* Top Section (hero) */}
-      <div
-        ref={heroRef}
-        className="flex flex-col gap-6 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 shadow-sm md:flex-row"
-      >
-        <div className="flex-shrink-0 md:w-80">
-          <div className="aspect-square w-full overflow-hidden rounded-lg bg-[rgb(var(--bg))]/50">
-            <div className="flex h-full w-full items-center justify-center text-6xl text-[rgb(var(--muted))]">
-              📦
+      <div ref={heroRef} className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+        {/* Left column: product image */}
+        <div className="lg:col-span-4">
+          <div className="overflow-hidden rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] shadow-sm">
+            <div className="aspect-square flex min-h-[200px] items-center justify-center p-6">
+              <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-[rgb(var(--bg))]/60 text-5xl text-[rgb(var(--muted))]/50" aria-hidden>
+                📦
+              </span>
             </div>
           </div>
         </div>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-bold text-[rgb(var(--text))]">{product.name}</h1>
-          <p className="mt-2 flex items-center gap-1 text-sm text-[rgb(var(--muted))]">
-            <span aria-hidden>⭐️</span>
-            <span>
-              {product.reviews_count > 0
-                ? `${Number(product.avg_rating).toFixed(1)} (${product.reviews_count})`
-                : "—"}
-            </span>
-          </p>
-          {data.recentPurchasesCount > 0 && (
-            <p className="mt-1 text-xs text-amber-600/90 dark:text-amber-400/80">
-              🔥 {data.recentPurchasesCount} purchases in last 7 days
-            </p>
-          )}
-          <p className="mt-3 text-xl font-bold text-[rgb(var(--text))]">
-            {Number(product.price).toFixed(2)} {product.currency}
-          </p>
-          {outOfStock && (
-            <p className="mt-2 text-sm font-medium text-red-500 dark:text-red-400" role="status">
-              {t("outOfStock")}
-            </p>
-          )}
-          {lowStock && !outOfStock && (
-            <p className="mt-2 text-sm text-amber-600 dark:text-amber-400" role="status">
-              {t("lowStockLeft", stock!)}
-            </p>
-          )}
+
+        {/* Middle column: vendor reputation block, title, rating, product info table, description */}
+        <div className="min-w-0 lg:col-span-5">
           {store && (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="text-sm text-[rgb(var(--text))]">{store.name}</span>
-              {store.is_verified && (
-                <span className="rounded-full bg-green-600/20 px-2 py-0.5 text-xs font-medium text-green-500">
-                  Verified
-                </span>
-              )}
-              {storeBadge && (
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                    storeBadge.color === "gold"
-                      ? "bg-amber-500/20 text-amber-400"
-                      : storeBadge.color === "green"
-                        ? "bg-green-600/20 text-green-400"
-                        : "bg-blue-600/20 text-blue-400"
-                  }`}
-                >
-                  {storeBadge.label}
-                </span>
-              )}
-              <span className="flex items-center gap-1 text-sm text-[rgb(var(--muted))]">
-                <span aria-hidden>⭐️</span>
-                <span>
-                  {store.reviews_count > 0
-                    ? `${Number(store.avg_rating).toFixed(1)} (${store.reviews_count})`
-                    : "—"}
-                </span>
-              </span>
+            <div className="mb-4 rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--card))]/50 px-4 py-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <span className="font-medium text-[rgb(var(--text))]">{store.name}</span>
+                {store.is_verified && (
+                  <span className="rounded-lg bg-green-600/20 px-2 py-0.5 text-xs font-medium text-green-400">
+                    Verified
+                  </span>
+                )}
+                {storeBadge && (
+                  <span
+                    className={`rounded-lg px-2 py-0.5 text-xs font-medium ${
+                      storeBadge.color === "gold"
+                        ? "bg-amber-500/20 text-amber-400"
+                        : storeBadge.color === "green"
+                          ? "bg-green-600/20 text-green-400"
+                          : "bg-blue-600/20 text-blue-400"
+                    }`}
+                  >
+                    {storeBadge.label}
+                  </span>
+                )}
+                {store.reviews_count > 0 && (
+                  <span className="flex items-center gap-1 text-sm text-[rgb(var(--muted))]">
+                    <span className="text-amber-500" aria-hidden>★</span>
+                    <span>{Number(store.avg_rating).toFixed(1)}</span>
+                    <span className="text-[rgb(var(--muted))]/80">({store.reviews_count})</span>
+                  </span>
+                )}
+                {data.recentPurchasesCount > 0 && (
+                  <span className="text-xs text-amber-400/90">
+                    🔥 {t("soldRecently", data.recentPurchasesCount)}
+                  </span>
+                )}
+              </div>
             </div>
           )}
-          <div className="mt-6">
-            {outOfStock ? (
-              <span
-                className="inline-block rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--muted))]/20 px-5 py-2.5 text-sm font-medium text-[rgb(var(--muted))] cursor-not-allowed"
-                aria-disabled="true"
-              >
+
+          <h1 className="text-xl font-bold tracking-tight text-[rgb(var(--text))] break-words sm:text-2xl lg:text-3xl">
+            {product.name}
+          </h1>
+
+          <p className="mt-3 flex items-center gap-2 text-sm text-[rgb(var(--muted))]">
+            <StarRating rating={product.avg_rating} />
+            <span>
+              {product.reviews_count > 0
+                ? `${Number(product.avg_rating).toFixed(1)} (${product.reviews_count} reviews)`
+                : "No reviews yet"}
+            </span>
+          </p>
+
+          {/* Product information table */}
+          <div className="mt-6 rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--card))]/50 overflow-hidden">
+            <table className="w-full text-sm">
+              <tbody className="divide-y divide-[rgb(var(--border))]/50">
+                <tr>
+                  <td className="py-3 pl-4 font-medium text-[rgb(var(--muted))]">Price</td>
+                  <td className="py-3 pr-4 text-right font-semibold text-[rgb(var(--text))]">
+                    {Number(product.price).toFixed(2)} {product.currency}
+                  </td>
+                </tr>
+                {store && (
+                  <tr>
+                    <td className="py-3 pl-4 font-medium text-[rgb(var(--muted))]">Vendor</td>
+                    <td className="py-3 pr-4 text-right text-[rgb(var(--text))]">
+                      {store.name}
+                    </td>
+                  </tr>
+                )}
+                <tr>
+                  <td className="py-3 pl-4 font-medium text-[rgb(var(--muted))]">Availability</td>
+                  <td className="py-3 pr-4 text-right">
+                    {outOfStock ? (
+                      <span className="text-red-400">{t("outOfStock")}</span>
+                    ) : unlimited ? (
+                      <span className="text-[rgb(var(--text))]">{t("inStockLabel")}</span>
+                    ) : (
+                      <span className="text-[rgb(var(--text))]">{stock} in stock</span>
+                    )}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-3 pl-4 font-medium text-[rgb(var(--muted))]">Rating</td>
+                  <td className="py-3 pr-4 text-right">
+                    {product.reviews_count > 0
+                      ? `${Number(product.avg_rating).toFixed(1)} (${product.reviews_count} reviews)`
+                      : "—"}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {product.description && (
+            <div className="mt-6 rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--bg))]/30 px-5 py-4">
+              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-[rgb(var(--muted))]">
+                Description
+              </h2>
+              <p className="leading-relaxed text-[rgb(var(--text))]">
+                {product.description}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Right column: sticky buy box */}
+        <div className="lg:col-span-3">
+          <div className="lg:sticky lg:top-24 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] p-5 shadow-sm">
+            <p className="text-2xl font-bold text-[rgb(var(--primary))]">
+              {Number(product.price).toFixed(2)} {product.currency}
+            </p>
+
+            {/* Social proof row */}
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[rgb(var(--muted))]">
+              {product.reviews_count > 0 && (
+                <span className="flex items-center gap-1">
+                  <span className="text-amber-500" aria-hidden>★</span>
+                  {Number(product.avg_rating).toFixed(1)} ({product.reviews_count})
+                </span>
+              )}
+              {data.recentPurchasesCount > 0 && (
+                <span>{t("soldRecently", data.recentPurchasesCount)}</span>
+              )}
+              {!outOfStock && (
+                <span className="text-green-500/90">
+                  {lowStock ? t("lowStockLeft", stock!) : t("inStockLabel")}
+                </span>
+              )}
+            </div>
+
+            {outOfStock && (
+              <p className="mt-2 text-sm font-medium text-red-400" role="status">
                 {t("outOfStock")}
-              </span>
-            ) : (
-              <AddToCartButton
-                product={{
-                  id: product.id,
-                  slug: product.id,
-                  name_ar: product.name,
-                  price_iqd: product.price,
-                }}
-                className="rounded-lg bg-[rgb(var(--primary))] px-5 py-2.5 text-sm font-medium text-[rgb(var(--bg))] transition hover:opacity-90"
-              />
+              </p>
             )}
+
+            {!outOfStock && (
+              <div className="mt-4">
+                <label htmlFor="qty-id" className="mb-1.5 block text-sm font-medium text-[rgb(var(--muted))]">
+                  {t("quantity")}
+                </label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label={t("decreaseQuantity")}
+                    onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
+                    className="flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--bg))]/50 text-[rgb(var(--text))] text-lg transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
+                  >
+                    −
+                  </button>
+                  <input
+                    id="qty-id"
+                    type="number"
+                    min={1}
+                    max={maxQty}
+                    value={qty}
+                    onChange={(e) => setQuantity(Math.max(1, Math.min(maxQty, parseInt(e.target.value, 10) || 1)))}
+                    className="h-11 min-h-[44px] w-16 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] px-2 text-center text-base font-medium text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
+                  />
+                  <button
+                    type="button"
+                    aria-label={t("increaseQuantity")}
+                    onClick={() => setQuantity((prev) => Math.min(maxQty, prev + 1))}
+                    className="flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--bg))]/50 text-[rgb(var(--text))] text-lg transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="mt-5 space-y-3">
+              {outOfStock ? (
+                <span
+                  className="inline-block w-full rounded-xl border border-[rgb(var(--border))] bg-[rgb(var(--muted))]/20 py-3.5 text-center text-sm font-medium text-[rgb(var(--muted))] cursor-not-allowed"
+                  aria-disabled="true"
+                >
+                  {t("outOfStock")}
+                </span>
+              ) : (
+                <>
+                  <AddToCartButton
+                    product={{
+                      id: product.id,
+                      slug: product.id,
+                      name_ar: product.name,
+                      price_iqd: product.price,
+                    }}
+                    quantity={qty}
+                    className="w-full min-h-[48px] rounded-xl bg-[rgb(var(--primary))] px-6 py-3.5 text-base font-semibold text-[rgb(var(--bg))] shadow-md transition-all duration-200 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
+                  />
+                  <Link
+                    href="/shop/cart"
+                    className="flex w-full min-h-[48px] items-center justify-center rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] px-6 py-3.5 text-base font-medium text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
+                  >
+                    {t("buyNow")}
+                  </Link>
+                </>
+              )}
+            </div>
+
+            <p className="mt-4 text-xs text-[rgb(var(--muted))]">
+              {t("protectionText")}
+            </p>
           </div>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="mt-8">
-        <div className="flex border-b border-[rgb(var(--border))]">
+      {/* Tabs: reviews */}
+      <div className="mt-12">
+        <div className="flex gap-1 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))]/50 p-1">
           <button
             type="button"
             onClick={() => setActiveTab("product")}
-            className={`border-b-2 px-4 py-2 text-sm font-medium transition ${
+            className={`flex-1 rounded-lg px-4 py-2.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] ${
               activeTab === "product"
-                ? "border-[rgb(var(--primary))] text-[rgb(var(--primary))]"
-                : "border-transparent text-[rgb(var(--muted))] hover:text-[rgb(var(--text))]"
+                ? "bg-[rgb(var(--primary))]/15 text-[rgb(var(--primary))]"
+                : "text-[rgb(var(--muted))] hover:bg-[rgb(var(--border))]/10 hover:text-[rgb(var(--text))]"
             }`}
           >
             Product Reviews
@@ -343,16 +475,16 @@ export function ProductDetailClient({ data }: { data: Data }) {
           <button
             type="button"
             onClick={() => setActiveTab("store")}
-            className={`border-b-2 px-4 py-2 text-sm font-medium transition ${
+            className={`flex-1 rounded-lg px-4 py-2.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] ${
               activeTab === "store"
-                ? "border-[rgb(var(--primary))] text-[rgb(var(--primary))]"
-                : "border-transparent text-[rgb(var(--muted))] hover:text-[rgb(var(--text))]"
+                ? "bg-[rgb(var(--primary))]/15 text-[rgb(var(--primary))]"
+                : "text-[rgb(var(--muted))] hover:bg-[rgb(var(--border))]/10 hover:text-[rgb(var(--text))]"
             }`}
           >
             Store Reviews
           </button>
         </div>
-        <div className="mt-4 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 shadow-sm">
+        <div className="mt-4 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] p-6 shadow-sm">
           {activeTab === "product" && (
             <div>
               <h3 className="mb-3 text-lg font-semibold text-[rgb(var(--text))]">Product Reviews</h3>
@@ -361,7 +493,7 @@ export function ProductDetailClient({ data }: { data: Data }) {
                   <button
                     type="button"
                     onClick={() => setReviewModal("product")}
-                    className="rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50 px-3 py-2 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/30"
+                    className="rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
                   >
                     Rate this product
                   </button>
@@ -413,7 +545,7 @@ export function ProductDetailClient({ data }: { data: Data }) {
                   <button
                     type="button"
                     onClick={() => setReviewModal("store")}
-                    className="rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50 px-3 py-2 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/30"
+                    className="rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
                   >
                     Rate this store
                   </button>
@@ -481,11 +613,11 @@ export function ProductDetailClient({ data }: { data: Data }) {
       {/* Sticky buy bar (visible when scrolled past hero) */}
       {showStickyBar && (
         <div
-          className="fixed bottom-0 left-0 right-0 z-40 border-t border-[rgb(var(--border))] bg-[rgb(var(--card))] px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.15)] pb-[env(safe-area-inset-bottom)] sm:px-6"
+          className="fixed bottom-0 left-0 right-0 z-40 border-t border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.15)] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6"
           role="complementary"
           aria-label="Buy bar"
         >
-          <div className="mx-auto flex max-w-4xl items-center gap-3 sm:gap-4">
+          <div className="mx-auto flex max-w-6xl min-w-0 items-center gap-3 sm:gap-4">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-[rgb(var(--text))]">{shortName}</p>
               <p className="mt-0.5 flex items-center gap-2 text-xs text-[rgb(var(--muted))]">
@@ -504,7 +636,7 @@ export function ProductDetailClient({ data }: { data: Data }) {
             <div className="shrink-0">
               {outOfStock ? (
                 <span
-                  className="inline-block rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--muted))]/20 px-4 py-2.5 text-sm font-medium text-[rgb(var(--muted))] cursor-not-allowed sm:px-5"
+                  className="inline-block rounded-xl border border-[rgb(var(--border))] bg-[rgb(var(--muted))]/20 px-4 py-2.5 text-sm font-medium text-[rgb(var(--muted))] cursor-not-allowed sm:px-5"
                   aria-disabled="true"
                 >
                   {t("outOfStock")}
@@ -517,7 +649,7 @@ export function ProductDetailClient({ data }: { data: Data }) {
                     name_ar: product.name,
                     price_iqd: product.price,
                   }}
-                  className="rounded-lg bg-[rgb(var(--primary))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--bg))] transition hover:opacity-90 sm:px-5"
+                  className="min-h-[44px] rounded-xl bg-[rgb(var(--primary))] px-4 py-2.5 text-sm font-semibold text-[rgb(var(--bg))] transition hover:opacity-90 sm:px-5"
                 />
               )}
             </div>

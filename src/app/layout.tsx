@@ -34,7 +34,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[rgb(var(--bg))] text-[rgb(var(--text))]`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[rgb(var(--bg))] text-[rgb(var(--text))] overflow-x-hidden min-w-0`}
       >
         <ThemeProvider>
           <LocaleProvider>{children}</LocaleProvider>

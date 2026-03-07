@@ -1,10 +1,22 @@
+import { jsonError } from "@/lib/api-errors";
+import {
+  checkRateLimit,
+  getRateLimitKey,
+  LIMITS,
+  WINDOW_MS,
+} from "@/lib/rate-limit";
+import { getSession } from "@/lib/session";
+import { createSupabaseAdmin } from "@/lib/supabase-admin";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { createSupabaseAdmin } from "@/lib/supabase-admin";
-import { getSession } from "@/lib/session";
 
 export async function POST(request: Request) {
   try {
+    const key = getRateLimitKey(request, "login", null);
+    if (checkRateLimit(key, LIMITS.login, WINDOW_MS)) {
+      return jsonError("Too many requests. Try again later.", 429);
+    }
+
     const body = await request.json();
     const { pin } = body;
 

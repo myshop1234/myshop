@@ -1,21 +1,29 @@
-import { jsonError, normalizeSupabaseError } from "@/lib/api-errors";
-import { NextResponse } from "next/server";
+import { isValidUUID, jsonError, normalizeSupabaseError } from "@/lib/api-errors";
+import {
+  checkRateLimit,
+  getRateLimitKey,
+  LIMITS,
+  WINDOW_MS,
+} from "@/lib/rate-limit";
 import {
   createSupabaseServerClient,
   getAccessTokenFromRequest,
   getSupabaseUser,
 } from "@/lib/supabase-server";
+import { NextResponse } from "next/server";
 
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-function isValidUUID(s: unknown): s is string {
-  return typeof s === "string" && UUID_REGEX.test(s.trim());
-}
+const QUANTITY_MAX = 10000;
 
 export async function POST(request: Request) {
   try {
     const user = await getSupabaseUser(request);
     if (!user) {
       return jsonError("Unauthorized", 401);
+    }
+
+    const key = getRateLimitKey(request, "cart", user.id);
+    if (checkRateLimit(key, LIMITS.cart, WINDOW_MS)) {
+      return jsonError("Too many requests. Try again later.", 429);
     }
 
     const token = getAccessTokenFromRequest(request);
@@ -30,8 +38,8 @@ export async function POST(request: Request) {
     if (!isValidUUID(productId)) {
       return jsonError("productId must be a valid UUID", 400);
     }
-    if (!Number.isInteger(quantity) || quantity < 0) {
-      return jsonError("quantity must be a non-negative integer", 400);
+    if (!Number.isInteger(quantity) || quantity < 0 || quantity > QUANTITY_MAX) {
+      return jsonError(`quantity must be an integer between 0 and ${QUANTITY_MAX}`, 400);
     }
 
     const supabase = createSupabaseServerClient(token);

@@ -1,10 +1,16 @@
-import { jsonError, normalizeSupabaseError } from "@/lib/api-errors";
-import { NextResponse } from "next/server";
+import { isValidUUID, jsonError, normalizeSupabaseError } from "@/lib/api-errors";
+import {
+  checkRateLimit,
+  getRateLimitKey,
+  LIMITS,
+  WINDOW_MS,
+} from "@/lib/rate-limit";
 import {
   createSupabaseServerClient,
   getAccessTokenFromRequest,
   getSupabaseUser,
 } from "@/lib/supabase-server";
+import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
@@ -13,13 +19,24 @@ export async function POST(request: Request) {
       return jsonError("Unauthorized", 401);
     }
 
-    const body = await request.json().catch(() => ({}));
-    const productId = String(body?.productId ?? "").trim();
-    const delta = Math.max(1, Number(body?.quantity ?? 1));
-
-    if (!productId) {
-      return jsonError("productId is required and must be a non-empty string", 400);
+    const key = getRateLimitKey(request, "cart", user.id);
+    if (checkRateLimit(key, LIMITS.cart, WINDOW_MS)) {
+      return jsonError("Too many requests. Try again later.", 429);
     }
+
+    const body = await request.json().catch(() => ({}));
+    const productIdRaw = typeof body?.productId === "string" ? body.productId.trim() : "";
+    if (!isValidUUID(productIdRaw)) {
+      return jsonError("productId is required and must be a valid UUID", 400);
+    }
+    const productId = productIdRaw;
+
+    const rawQty = body?.quantity;
+    const qtyNum = Number(rawQty);
+    if (!Number.isInteger(qtyNum) || qtyNum < 1 || qtyNum > 10000) {
+      return jsonError("quantity must be a positive integer between 1 and 10000", 400);
+    }
+    const delta = qtyNum;
 
     const token = getAccessTokenFromRequest(request);
     if (!token) {
@@ -110,9 +127,9 @@ export async function POST(request: Request) {
       return jsonError("Failed to add to cart", 500, normalizeSupabaseError(rpcError));
     }
 
-    const rawQty = Number(rpcQty);
+    const returnedQty = Number(rpcQty);
     let finalQty =
-      Number.isInteger(rawQty) && rawQty >= 0 ? rawQty : Math.max(0, Math.floor(rawQty));
+      Number.isInteger(returnedQty) && returnedQty >= 0 ? returnedQty : Math.max(0, Math.floor(returnedQty));
 
     let capped = false;
     if (!isUnlimited && finalQty > Number(stock)) {

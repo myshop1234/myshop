@@ -180,9 +180,9 @@ export default function OrdersPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[rgb(var(--border))]/60 pb-6">
-        <h1 className="text-3xl font-bold tracking-tight text-[rgb(var(--text))]">
+    <div className="mx-auto max-w-4xl min-w-0 px-4 py-6 sm:py-10">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[rgb(var(--border))]/60 pb-4 sm:pb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-[rgb(var(--text))] sm:text-3xl">
           Orders
         </h1>
         <Link
@@ -262,7 +262,7 @@ export default function OrdersPage() {
                           type="button"
                           onClick={() => setDisputeOrderId(o.id)}
                           disabled={!!disputeOrderId}
-                          className="rounded-md border border-[rgb(var(--border))] bg-[rgb(var(--card))] px-3 py-1.5 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/30 disabled:opacity-50"
+                          className="min-h-[44px] rounded-md border border-[rgb(var(--border))] bg-[rgb(var(--card))] px-3 py-2 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/30 disabled:opacity-50"
                         >
                           Open dispute
                         </button>
@@ -290,7 +290,7 @@ export default function OrdersPage() {
                           <select
                             value={reviewRating}
                             onChange={(e) => setReviewRating(Number(e.target.value))}
-                            className="rounded border border-[rgb(var(--border))] bg-[rgb(var(--bg))] px-2 py-1.5 text-sm text-[rgb(var(--text))]"
+                            className="min-h-[44px] rounded border border-[rgb(var(--border))] bg-[rgb(var(--bg))] px-3 py-2 text-base text-[rgb(var(--text))]"
                           >
                             {[1, 2, 3, 4, 5].map((n) => (
                               <option key={n} value={n}>
@@ -311,7 +311,7 @@ export default function OrdersPage() {
                               type="button"
                               onClick={() => handleReviewSubmit(o.id)}
                               disabled={reviewLoading}
-                              className="rounded bg-[rgb(var(--primary))] px-2.5 py-1 text-xs font-medium text-[rgb(var(--bg))] transition hover:opacity-90 disabled:opacity-50"
+                              className="min-h-[44px] rounded bg-[rgb(var(--primary))] px-3 py-2 text-sm font-medium text-[rgb(var(--bg))] transition hover:opacity-90 disabled:opacity-50"
                             >
                               {reviewLoading ? "…" : "Submit"}
                             </button>
