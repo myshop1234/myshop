@@ -11,6 +11,7 @@ type Product = {
   description: string | null;
   price: number;
   currency: string;
+  image_url?: string | null;
 };
 
 type StoreInfo = {
@@ -33,22 +34,32 @@ export function ProductDetailContent({
   const qty = Math.max(1, Math.min(maxQty, quantity));
 
   return (
-    <div className="mx-auto max-w-7xl min-w-0 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <div className="mx-auto max-w-7xl min-w-0 px-3 py-4 sm:px-6 sm:py-8 lg:px-8">
       <Link
         href="/shop"
-        className="mb-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--muted))] transition-all duration-200 hover:border-[rgb(var(--border))]/80 hover:bg-[rgb(var(--border))]/10 hover:text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] sm:mb-8"
+        className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] px-3 py-2 text-sm font-medium text-[rgb(var(--muted))] transition-all duration-200 hover:border-[rgb(var(--border))]/80 hover:bg-[rgb(var(--border))]/10 hover:text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] sm:mb-8 sm:px-4 sm:py-2.5"
       >
         ← {t("backToShop")}
       </Link>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-        {/* Left column: product image */}
+      <div className="grid grid-cols-1 gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-10">
+        {/* Left column: product image — mobile-first prominent */}
         <div className="lg:col-span-4">
           <div className="overflow-hidden rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] shadow-sm">
-            <div className="aspect-square flex min-h-[200px] items-center justify-center p-6">
-              <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-[rgb(var(--bg))]/60 text-5xl text-[rgb(var(--muted))]/50" aria-hidden>
-                📦
-              </span>
+            <div className="aspect-square min-h-[220px] w-full overflow-hidden sm:min-h-[200px]">
+              {product.image_url ? (
+                <img
+                  src={product.image_url}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center p-4 sm:p-6">
+                  <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-[rgb(var(--bg))]/60 text-5xl text-[rgb(var(--muted))]/50" aria-hidden>
+                    📦
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -56,8 +67,8 @@ export function ProductDetailContent({
         {/* Middle column: vendor block, title, info table, description */}
         <div className="min-w-0 lg:col-span-5">
           {store && (
-            <div className="mb-4 rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--card))]/50 px-4 py-3">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="mb-3 rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--card))]/50 px-3 py-2.5 sm:mb-4 sm:px-4 sm:py-3">
+              <div className="flex flex-wrap items-center gap-2 gap-y-1">
                 <Link
                   href={`/store/${store.slug}`}
                   className="font-medium text-[rgb(var(--text))] transition-colors duration-200 hover:text-[rgb(var(--primary))] hover:underline focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] rounded-lg"
@@ -84,19 +95,19 @@ export function ProductDetailContent({
           </h1>
 
           {/* Product information table */}
-          <div className="mt-6 rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--card))]/50 overflow-hidden">
+          <div className="mt-4 rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--card))]/50 overflow-hidden sm:mt-6">
             <table className="w-full text-sm">
               <tbody className="divide-y divide-[rgb(var(--border))]/50">
                 <tr>
-                  <td className="py-3 pl-4 font-medium text-[rgb(var(--muted))]">Price</td>
-                  <td className="py-3 pr-4 text-right font-semibold text-[rgb(var(--text))]">
+                  <td className="py-2.5 pl-3 font-medium text-[rgb(var(--muted))] sm:py-3 sm:pl-4">Price</td>
+                  <td className="py-2.5 pr-3 text-right font-semibold text-[rgb(var(--text))] sm:py-3 sm:pr-4">
                     {Number(product.price).toFixed(2)} {product.currency}
                   </td>
                 </tr>
                 {store && (
                   <tr>
-                    <td className="py-3 pl-4 font-medium text-[rgb(var(--muted))]">Vendor</td>
-                    <td className="py-3 pr-4 text-right">
+                    <td className="py-2.5 pl-3 font-medium text-[rgb(var(--muted))] sm:py-3 sm:pl-4">Vendor</td>
+                    <td className="py-2.5 pr-3 text-right sm:py-3 sm:pr-4">
                       <Link href={`/store/${store.slug}`} className="text-[rgb(var(--primary))] hover:underline">
                         {store.name}
                       </Link>
@@ -108,7 +119,7 @@ export function ProductDetailContent({
           </div>
 
           {product.description && (
-            <div className="mt-6 rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--bg))]/30 px-5 py-4">
+            <div className="mt-4 rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--bg))]/30 px-3 py-3 sm:mt-6 sm:px-5 sm:py-4">
               <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-[rgb(var(--muted))]">
                 Description
               </h2>
@@ -120,14 +131,14 @@ export function ProductDetailContent({
 
         </div>
 
-        {/* Right column: sticky buy box */}
+        {/* Right column: sticky buy box — mobile: comfortable spacing */}
         <div className="lg:col-span-3">
-          <div className="lg:sticky lg:top-24 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] p-5 shadow-sm">
-            <p className="text-2xl font-bold text-[rgb(var(--primary))]">
+          <div className="lg:sticky lg:top-24 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] p-4 shadow-sm sm:p-5">
+            <p className="text-xl font-bold text-[rgb(var(--primary))] sm:text-2xl">
               {Number(product.price).toFixed(2)} {product.currency}
             </p>
 
-            <div className="mt-4">
+            <div className="mt-3 sm:mt-4">
               <label htmlFor="qty-slug" className="mb-1.5 block text-sm font-medium text-[rgb(var(--muted))]">
                 {t("quantity")}
               </label>
@@ -160,7 +171,7 @@ export function ProductDetailContent({
               </div>
             </div>
 
-            <div className="mt-5 space-y-3">
+            <div className="mt-4 space-y-3 sm:mt-5">
               <AddToCartButton
                 product={{
                   id: product.id,
@@ -179,7 +190,7 @@ export function ProductDetailContent({
               </Link>
             </div>
 
-            <p className="mt-4 text-xs text-[rgb(var(--muted))]">
+            <p className="mt-3 text-xs text-[rgb(var(--muted))] sm:mt-4">
               {t("protectionText")}
             </p>
           </div>

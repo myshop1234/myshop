@@ -140,6 +140,7 @@ type Data = {
     reviews_count: number;
     stock: number | null;
     is_unlimited: boolean;
+    image_url?: string | null;
   };
   store: {
     name: string;
@@ -228,7 +229,7 @@ export function ProductDetailClient({ data }: { data: Data }) {
   const qty = Math.max(1, Math.min(maxQty, quantity));
 
   return (
-    <div className="mx-auto max-w-7xl min-w-0 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <div className="mx-auto max-w-7xl min-w-0 px-3 py-4 sm:px-6 sm:py-8 lg:px-8">
       <Link
         href="/shop"
         className="mb-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--muted))] transition-all duration-200 hover:border-[rgb(var(--border))]/80 hover:bg-[rgb(var(--border))]/10 hover:text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] sm:mb-8"
@@ -236,14 +237,24 @@ export function ProductDetailClient({ data }: { data: Data }) {
         ← {t("backToShop")}
       </Link>
 
-      <div ref={heroRef} className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+      <div ref={heroRef} className="grid grid-cols-1 gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-10">
         {/* Left column: product image */}
         <div className="lg:col-span-4">
           <div className="overflow-hidden rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] shadow-sm">
-            <div className="aspect-square flex min-h-[200px] items-center justify-center p-6">
-              <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-[rgb(var(--bg))]/60 text-5xl text-[rgb(var(--muted))]/50" aria-hidden>
-                📦
-              </span>
+            <div className="aspect-square min-h-[220px] w-full overflow-hidden sm:min-h-[200px]">
+              {product.image_url ? (
+                <img
+                  src={product.image_url}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center p-4 sm:p-6">
+                  <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-[rgb(var(--bg))]/60 text-5xl text-[rgb(var(--muted))]/50" aria-hidden>
+                    📦
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -357,8 +368,8 @@ export function ProductDetailClient({ data }: { data: Data }) {
 
         {/* Right column: sticky buy box */}
         <div className="lg:col-span-3">
-          <div className="lg:sticky lg:top-24 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] p-5 shadow-sm">
-            <p className="text-2xl font-bold text-[rgb(var(--primary))]">
+          <div className="lg:sticky lg:top-24 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] p-4 shadow-sm sm:p-5">
+            <p className="text-xl font-bold text-[rgb(var(--primary))] sm:text-2xl">
               {Number(product.price).toFixed(2)} {product.currency}
             </p>
 
@@ -613,7 +624,7 @@ export function ProductDetailClient({ data }: { data: Data }) {
       {/* Sticky buy bar (visible when scrolled past hero) */}
       {showStickyBar && (
         <div
-          className="fixed bottom-0 left-0 right-0 z-40 border-t border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.15)] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6"
+          className="fixed bottom-0 left-0 right-0 z-40 border-t border-[rgb(var(--border))]/80 bg-[rgb(var(--card))]/95 backdrop-blur-md px-3 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.15)] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6"
           role="complementary"
           aria-label="Buy bar"
         >

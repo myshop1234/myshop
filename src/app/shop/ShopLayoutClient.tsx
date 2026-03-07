@@ -2,7 +2,7 @@
 
 import { clearAuthedFetchTokenCache } from "@/lib/authed-fetch";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { useLocale } from "../components/LocaleProvider";
@@ -34,7 +34,7 @@ function IconEnvelope({ className }: { className?: string }) {
 function IconDocument({ className }: { className?: string }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
     </svg>
   );
 }
@@ -47,8 +47,9 @@ function IconUser({ className }: { className?: string }) {
 }
 function IconLogout({ className }: { className?: string }) {
   return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v3.75M15.75 9L12 12.75m0 0l-3.75 3.75M12 12.75v8.25" />
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7.5 3h6a2.25 2.25 0 012.25 2.25v13.5a2.25 2.25 0 01-2.25 2.25h-6a2.25 2.25 0 01-2.25-2.25V5.25A2.25 2.25 0 017.5 3z" />
+      <path d="M21 12h-7.5m3-3l-3 3m0 0l3 3" />
     </svg>
   );
 }
@@ -75,8 +76,8 @@ function IconStore({ className }: { className?: string }) {
 }
 function IconOrders({ className }: { className?: string }) {
   return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12m-2.25-1.5v-.75a.75.75 0 01.75-.75h3a.75.75 0 01.75.75v.75m-6-3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
     </svg>
   );
 }
@@ -84,7 +85,16 @@ function IconOrders({ className }: { className?: string }) {
 export function ShopLayoutClient({ children }: { children: React.ReactNode }) {
   const { t, dir } = useLocale();
   const router = useRouter();
+  const pathname = usePathname();
   const [logoutLoading, setLogoutLoading] = useState(false);
+  const [headerSearch, setHeaderSearch] = useState("");
+  const isShopHome = pathname === "/shop";
+
+  function handleHeaderSearch(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const q = headerSearch.trim();
+    router.push(q ? `/shop?q=${encodeURIComponent(q)}` : "/shop");
+  }
 
   async function handleLogout() {
     if (logoutLoading) return;
@@ -100,106 +110,142 @@ export function ShopLayoutClient({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[rgb(var(--bg))] min-w-0 overflow-x-hidden" dir={dir}>
-      {/* Top bar: logo | prominent search | actions — dark marketplace */}
-      <header className="sticky top-0 z-30 border-b border-[rgb(var(--border))]/50 bg-[rgb(var(--card))]/95 text-[rgb(var(--text))] shadow-sm backdrop-blur-sm">
-        <div className="flex w-full min-w-0 flex-row items-center gap-2 px-4 py-3 sm:gap-6 sm:px-6 sm:py-4 md:gap-8">
-          <Link href="/shop" className="shrink-0 text-xl font-bold tracking-tight text-[rgb(var(--text))] transition-opacity duration-200 hover:opacity-90 sm:text-2xl">
+    <div className="font-sans flex min-h-screen flex-col bg-[rgb(var(--bg))] min-w-0 overflow-x-hidden antialiased" dir={dir}>
+      {/* Dense dark marketplace header — single bar, logo | search | nav | points | icons | store/orders */}
+      <header className="shop-header sticky top-0 z-30 border-b border-[rgb(var(--border))] bg-[rgb(var(--header-bg))] text-[rgb(var(--header-text))]">
+        {/* Top bar: logo | search (primary) | utility + actions */}
+        <div className="flex w-full min-w-0 flex-col gap-1.5 px-4 py-2 sm:flex-row sm:items-center sm:gap-4 sm:py-2.5 md:px-6">
+          <Link href="/shop" className="shrink-0 text-[1.0625rem] font-bold tracking-tight text-[rgb(var(--text))] transition-opacity hover:opacity-90 sm:mr-1 sm:text-lg md:mr-2 md:text-xl">
             MyShop
           </Link>
-          <div className="hidden min-w-0 flex-1 max-w-2xl sm:block">
-            <label htmlFor="header-search" className="sr-only">{t("search")}</label>
-            <div className="flex items-center gap-2 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--bg))]/80 shadow-inner transition-all duration-200 focus-within:border-[rgb(var(--ring))]/60 focus-within:ring-2 focus-within:ring-[rgb(var(--ring))]/20">
-              <span className="pl-4 text-[rgb(var(--muted))]" aria-hidden>
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                </svg>
-              </span>
-              <input
-                id="header-search"
-                type="search"
-                placeholder={t("searchFor")}
-                className="min-w-0 flex-1 bg-transparent py-3 pr-4 text-sm text-[rgb(var(--text))] placeholder:text-[rgb(var(--muted))] transition-colors duration-200 focus:outline-none"
-              />
-              <button
-                type="button"
-                className="shrink-0 rounded-r-lg bg-[rgb(var(--primary))]/90 px-4 py-3 text-sm font-semibold text-[rgb(var(--bg))] transition-all duration-200 hover:bg-[rgb(var(--primary))] hover:shadow-sm"
-              >
-                {t("searchButton")}
-              </button>
-            </div>
-          </div>
-          <div className="flex min-w-0 flex-1 shrink-0 items-center justify-end gap-1 sm:flex-initial sm:gap-2">
-            <span className="hidden text-sm text-[rgb(var(--muted))] sm:inline">0 {t("points")}</span>
+          <div className="flex min-w-0 shrink-0 items-center gap-1 sm:hidden">
             <ThemeToggle />
             <LanguageSwitcher variant="default" />
-            <Link href="/shop/cart" className="relative flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/20 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--card))]" aria-label={t("cart")}>
+            <Link href="/shop/cart" className="relative flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/20 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--card))]" aria-label={t("cart")}>
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
               </svg>
               <CartBadgeClient />
             </Link>
-            <Link href="/notifications" className="relative flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/20 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--card))]" aria-label="Notifications">
-              <IconBell className="h-5 w-5" />
-              <NotificationsBadgeClient />
-            </Link>
-            <Link href="/shop" className="hidden h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/20 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] sm:flex" aria-label="Messages">
-              <IconEnvelope className="h-5 w-5" />
-            </Link>
-            <Link href="/shop" className="hidden h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/20 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] md:flex" aria-label="Saved">
-              <IconDocument className="h-5 w-5" />
-            </Link>
-            <Link href="/auth" className="hidden h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/20 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] md:flex" aria-label="Profile">
-              <IconUser className="h-5 w-5" />
-            </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              disabled={logoutLoading}
-              className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/20 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] disabled:opacity-60"
-              aria-label={t("signOut")}
-            >
-              <IconLogout className="h-5 w-5" />
-            </button>
+          </div>
+          {/* Mobile: full-width search bar */}
+          <div className="w-full min-w-0 sm:hidden">
+            <label htmlFor="header-search-mobile" className="sr-only">{t("search")}</label>
+            <div className="flex items-center gap-2 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--bg))]/80 shadow-inner transition-all duration-200 focus-within:border-[rgb(var(--ring))]/60 focus-within:ring-2 focus-within:ring-[rgb(var(--ring))]/20">
+              <span className="pl-3 text-[rgb(var(--muted))]" aria-hidden>
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
+              </span>
+              <input
+                id="header-search-mobile"
+                type="search"
+                placeholder={t("searchFor")}
+                className="min-w-0 flex-1 bg-transparent py-2.5 pr-3 text-sm text-[rgb(var(--text))] placeholder:text-[rgb(var(--muted))] transition-colors duration-200 focus:outline-none"
+              />
+            </div>
+          </div>
+          <form onSubmit={handleHeaderSearch} className="hidden min-w-0 flex-1 sm:block sm:max-w-md md:max-w-lg lg:max-w-xl">
+            <label htmlFor="header-search" className="sr-only">{t("search")}</label>
+            <div className="flex items-center gap-2 rounded-lg border border-[rgb(var(--border))]/70 bg-[rgb(var(--bg))]/90 py-1.5 pl-3 pr-1.5 focus-within:border-[rgb(var(--ring))]/50 focus-within:ring-1 focus-within:ring-[rgb(var(--ring))]/30">
+              <span className="text-[rgb(var(--muted))]" aria-hidden>
+                <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
+              </span>
+              <input
+                id="header-search"
+                name="q"
+                type="search"
+                value={headerSearch}
+                onChange={(e) => setHeaderSearch(e.target.value)}
+                placeholder={t("searchFor")}
+                className="min-w-0 flex-1 bg-transparent py-0.5 pr-2 text-[0.8125rem] font-normal text-[rgb(var(--text))] placeholder:text-[rgb(var(--muted))] focus:outline-none sm:text-sm"
+              />
+              <button type="submit" className="shrink-0 rounded-md border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/90 px-2.5 py-1 text-[0.75rem] font-normal text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 sm:text-sm">
+                {t("searchButton")}
+              </button>
+            </div>
+          </form>
+          <div className="ml-auto hidden min-w-0 shrink-0 items-center sm:flex">
+            <div className="flex items-center gap-2 border-r border-[rgb(var(--border))]/40 pr-2 md:pr-2.5">
+              <span className="hidden rounded px-1.5 py-0.5 text-[0.6875rem] font-normal leading-none text-[rgb(var(--muted))] md:inline">0 {t("points")}</span>
+              <ThemeToggle />
+              <LanguageSwitcher variant="default" />
+            </div>
+            <div className="flex items-center gap-0.5 pl-2 md:pl-2.5">
+              <Link href="/shop/cart" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset" aria-label={t("cart")}>
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                </svg>
+                <CartBadgeClient />
+              </Link>
+              <Link href="/notifications" className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset" aria-label="Notifications">
+                <IconBell className="h-3.5 w-3.5" />
+                <NotificationsBadgeClient />
+              </Link>
+              <Link href="/shop" className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-md text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset md:flex" aria-label="Messages">
+                <IconEnvelope className="h-3.5 w-3.5" />
+              </Link>
+              <Link href="/shop" className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-md text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset lg:flex" aria-label="Saved">
+                <IconDocument className="h-3.5 w-3.5" />
+              </Link>
+              <Link href="/auth" className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-md text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset lg:flex" aria-label="Profile">
+                <IconUser className="h-3.5 w-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={logoutLoading}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset disabled:opacity-60"
+                aria-label={t("signOut")}
+              >
+                <IconLogout className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         </div>
-        {/* Secondary nav: categories, links, store/orders */}
-        <div className="flex min-w-0 flex-row flex-wrap items-center justify-between gap-2 border-t border-[rgb(var(--border))]/40 bg-[rgb(var(--bg))]/50 px-4 py-2.5 sm:gap-4 sm:px-6">
-          <nav className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-2" aria-label="Shop navigation">
-            <button type="button" className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
-              <IconMenu className="h-4 w-4 text-[rgb(var(--muted))]" />
+        {/* Secondary nav: Categories, All products, Sell, Support, Others | Store, My orders */}
+        <div className="flex min-w-0 flex-row flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5 border-t border-[rgb(var(--border))]/60 bg-[rgb(var(--bg))]/80 px-4 py-1.5 sm:px-4 md:px-6">
+          <nav className="flex min-w-0 flex-wrap items-center gap-x-0.5 gap-y-0.5 sm:gap-x-1.5" aria-label="Shop navigation">
+            <button type="button" className="flex items-center gap-1 rounded-md px-2 py-1 text-[0.8125rem] font-normal text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset md:text-sm">
+              <IconMenu className="h-3 w-3 text-[rgb(var(--muted))]" />
               {t("categories")}
-              <IconChevronDown className="h-3.5 w-3.5 text-[rgb(var(--muted))]" />
+              <IconChevronDown className="h-2.5 w-2.5 text-[rgb(var(--muted))]" />
             </button>
-            <Link href="/shop" className="rounded-xl px-3 py-2 text-sm font-semibold text-[rgb(var(--primary))] transition-all duration-200 hover:bg-[rgb(var(--primary))]/10 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
+            <Link href="/shop" className={`rounded-md px-2 py-1 text-[0.8125rem] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset md:text-sm ${isShopHome ? "bg-[rgb(var(--border))]/10 font-semibold text-[rgb(var(--text))]" : "font-normal text-[rgb(var(--text))]"}`} aria-current={isShopHome ? "page" : undefined}>
               {t("allProducts")}
             </Link>
-            <Link href="/shop" className="rounded-xl px-3 py-2 text-sm font-medium text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
+            <Link href="/apply-merchant" className="rounded-md px-2 py-1 text-[0.8125rem] font-normal text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset md:text-sm">
               {t("sellOnShop")}
             </Link>
-            <Link href="/shop" className="flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-medium text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
+            <Link href="/shop" className="flex items-center gap-1 rounded-md px-2 py-1 text-[0.8125rem] font-normal text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset md:text-sm">
               {t("support")}
-              <IconChevronDown className="h-3.5 w-3.5 text-[rgb(var(--muted))]" />
+              <IconChevronDown className="h-2.5 w-2.5 text-[rgb(var(--muted))]" />
             </Link>
-            <Link href="/shop" className="flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-medium text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
+            <Link href="/shop" className="flex items-center gap-1 rounded-md px-2 py-1 text-[0.8125rem] font-normal text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset md:text-sm">
               {t("others")}
-              <IconChevronDown className="h-3.5 w-3.5 text-[rgb(var(--muted))]" />
+              <IconChevronDown className="h-2.5 w-2.5 text-[rgb(var(--muted))]" />
             </Link>
           </nav>
-          <div className="flex items-center gap-2">
-            <Link href="/shop" className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
-              <IconStore className="h-4 w-4 text-[rgb(var(--muted))]" />
+          <div className="flex items-center gap-x-1 gap-y-0.5">
+            <Link href="/shop" className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[0.75rem] font-normal text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset sm:text-sm">
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center">
+                <IconStore className="h-3.5 w-3.5" />
+              </span>
               {t("store")}
             </Link>
-            <Link href="/orders" className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
-              <IconOrders className="h-4 w-4 text-[rgb(var(--muted))]" />
+            <Link href="/orders" className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[0.75rem] font-normal text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset sm:text-sm">
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center">
+                <IconOrders className="h-3.5 w-3.5" />
+              </span>
               {t("myOrders")}
             </Link>
           </div>
         </div>
       </header>
-      <main className="relative z-10 w-full min-w-0 flex-1 px-4 pt-6 pb-8 sm:px-6 sm:pt-14 sm:pb-10">{children}</main>
-      <footer className="border-t border-[rgb(var(--border))] bg-[rgb(var(--card))] text-[rgb(var(--text))]">
+      <main className="relative z-10 w-full min-w-0 flex-1 px-4 pt-3 pb-6 sm:px-5 sm:pt-4 md:px-6 md:pt-4 md:pb-8">{children}</main>
+      <footer className="border-t border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] text-[rgb(var(--text))]">
         <div className="w-full px-4 py-8 sm:px-6">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div>

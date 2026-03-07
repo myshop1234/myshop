@@ -18,7 +18,7 @@ async function getProducts(sort: SortOption = "featured", filters: ProductFilter
   if (sort === "featured") {
     let query = supabase
       .from("products_with_score")
-      .select("id, store_id, name, description, price, currency, avg_rating, reviews_count, stock, is_unlimited, product_type")
+      .select("id, store_id, name, description, price, currency, avg_rating, reviews_count, stock, is_unlimited, product_type, image_url")
       .eq("is_active", true);
     if (namePattern) query = query.ilike("name", namePattern);
     if (inStock) query = query.or("is_unlimited.eq.true,stock.gt.0");
@@ -56,6 +56,7 @@ async function getProducts(sort: SortOption = "featured", filters: ProductFilter
         stock: p.stock,
         is_unlimited: p.is_unlimited,
         product_type: p.product_type,
+        image_url: (p as { image_url?: string | null }).image_url ?? null,
         store_slug: store?.slug ?? null,
         store_name: store?.name ?? null,
       };
@@ -75,7 +76,7 @@ async function getProducts(sort: SortOption = "featured", filters: ProductFilter
 
   let query = supabase
     .from("products_with_rating")
-    .select("id, store_id, name, description, price, currency, avg_rating, reviews_count, stock, is_unlimited, product_type")
+    .select("id, store_id, name, description, price, currency, avg_rating, reviews_count, stock, is_unlimited, product_type, image_url")
     .eq("is_active", true);
   if (namePattern) query = query.ilike("name", namePattern);
   if (inStock) query = query.or("is_unlimited.eq.true,stock.gt.0");
@@ -114,6 +115,7 @@ async function getProducts(sort: SortOption = "featured", filters: ProductFilter
     stock: number | null;
     is_unlimited: boolean;
     product_type: string;
+    image_url?: string | null;
   }[];
   if (products.length === 0) return [];
   const storeIds = [...new Set(products.map((p) => p.store_id))];
@@ -133,6 +135,7 @@ async function getProducts(sort: SortOption = "featured", filters: ProductFilter
       stock: p.stock,
       is_unlimited: p.is_unlimited,
       product_type: p.product_type,
+      image_url: p.image_url ?? null,
       store_slug: store?.slug ?? null,
       store_name: store?.name ?? null,
     };
@@ -180,7 +183,7 @@ export default async function ShopPage({
         <EmptyState />
       ) : (
         <>
-          <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <section className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3 xl:grid-cols-4">
             {products.map((p, i) => (
               <ProductCard
                 key={p.id}

@@ -6,6 +6,8 @@
   --bg: 255 255 255;
   --card: 248 248 248;
   --card-content: 252 252 252;
+  --sidebar-bg: 248 248 248;
+  --card-elevated: 252 252 252;
   --text: 20 20 20;
   --muted: 120 120 120;
   --border: 228 228 228;
@@ -17,26 +19,40 @@
   --accent: 59 130 246;
 }
 
+/* Dark theme: unified blue-black/graphite palette, one coherent system */
 .dark {
-  --bg: 6 6 6;
-  --card: 28 28 28;
-  --text: 248 248 248;
-  --muted: 156 156 156;
-  --border: 62 62 62;
-  --primary: 248 248 248;
-  --ring: 248 248 248;
-  --accent: 96 165 250; /* blue-400 for sidebar/vendor accent */
-  --header-bg: 28 28 28;
-  --header-border: 62 62 62;
-  --header-text: 248 248 248;
-  --card-content: 32 32 32;
+  --bg: 12 14 20;
+  --header-bg: 18 20 26;
+  --sidebar-bg: 20 22 28;
+  --card: 22 24 30;
+  --card-content: 24 26 32;
+  --card-elevated: 26 28 34;
+  --text: 218 222 228;
+  --muted: 138 144 154;
+  --border: 42 46 54;
+  --primary: 218 222 228;
+  --ring: 50 54 62;
+  --accent: 138 144 154;
+  --header-border: 42 46 54;
+  --header-text: 218 222 228;
+}
+
+/* Shop desktop: distinct bar and header depth */
+@media (min-width: 768px) {
+  .dark .shop-header {
+    box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.25);
+  }
 }
 
 body {
   background: rgb(var(--bg));
   color: rgb(var(--text));
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   transition: background-color 0.2s ease, color 0.2s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  letter-spacing: 0.01em;
 }
 
 @keyframes shimmer {

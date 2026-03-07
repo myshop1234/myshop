@@ -346,29 +346,29 @@ export default function OrderDetailPage() {
   if (!order) return null;
 
   return (
-    <div className="mx-auto max-w-4xl min-w-0 px-4 py-6 sm:py-10">
-      <div className="mb-6 flex flex-wrap items-center gap-4">
+    <div className="mx-auto max-w-4xl min-w-0 px-3 py-4 sm:px-4 sm:py-10">
+      <div className="mb-4 flex flex-wrap items-center gap-4 sm:mb-6">
         <Link href="/orders" className="min-h-[44px] inline-flex items-center text-sm font-medium text-[rgb(var(--primary))] hover:underline">
           ← Orders
         </Link>
       </div>
 
-      <h1 className="mb-4 text-xl font-bold tracking-tight text-[rgb(var(--text))] break-all sm:text-2xl">
+      <h1 className="mb-3 text-lg font-bold tracking-tight text-[rgb(var(--text))] break-all sm:mb-4 sm:text-2xl">
         Order #{shortId(order.id)}
       </h1>
 
-      {/* Status badges */}
-      <div className="mb-4 flex flex-wrap gap-2">
-        <span className="inline-flex items-center rounded-full border border-[rgb(var(--border))] bg-[rgb(var(--card))] px-3 py-1 text-xs font-medium text-[rgb(var(--text))]">
+      {/* Status badges — clear on mobile */}
+      <div className="mb-3 flex flex-wrap gap-2 sm:mb-4">
+        <span className="inline-flex items-center rounded-full border border-[rgb(var(--border))] bg-[rgb(var(--card))] px-3 py-1.5 text-xs font-medium text-[rgb(var(--text))]">
           Payment: {order.payment_status}
         </span>
-        <span className="inline-flex items-center rounded-full border border-[rgb(var(--border))] bg-[rgb(var(--card))] px-3 py-1 text-xs font-medium text-[rgb(var(--text))]">
+        <span className="inline-flex items-center rounded-full border border-[rgb(var(--border))] bg-[rgb(var(--card))] px-3 py-1.5 text-xs font-medium text-[rgb(var(--text))]">
           Status: {order.status}
         </span>
       </div>
 
       {/* Meta section */}
-      <div className="mb-6 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 shadow-sm">
+      <div className="mb-4 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-4 shadow-sm sm:mb-6 sm:p-6">
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="font-medium text-[rgb(var(--muted))]">Created</dt>
@@ -400,39 +400,61 @@ export default function OrderDetailPage() {
         </dl>
       </div>
 
-      {/* Items table */}
-      <div className="mb-6 overflow-x-auto rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] shadow-sm">
+      {/* Items — mobile: cards; desktop: table */}
+      <div className="mb-4 sm:mb-6">
         {(!order.items || order.items.length === 0) ? (
-          <div className="p-8 text-center text-[rgb(var(--muted))]">
+          <div className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 text-center text-[rgb(var(--muted))] sm:p-8">
             No items found for this order
           </div>
         ) : (
-          <table className="w-full min-w-[400px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50">
-                <th className="px-4 py-3 font-semibold text-[rgb(var(--text))]">Product</th>
-                <th className="px-4 py-3 font-semibold text-[rgb(var(--text))]">Qty</th>
-                <th className="px-4 py-3 font-semibold text-[rgb(var(--text))]">Unit price</th>
-                <th className="px-4 py-3 font-semibold text-[rgb(var(--text))]">Row total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(order.items ?? []).map((item) => (
-                <tr key={item.id} className="border-b border-[rgb(var(--border))]/60 last:border-b-0">
-                  <td className="px-4 py-3 text-[rgb(var(--text))]">
-                    {(item.product_name && item.product_name.trim()) ? item.product_name : shortId(item.product_id)}
-                  </td>
-                  <td className="px-4 py-3 text-[rgb(var(--muted))]">{item.quantity}</td>
-                  <td className="px-4 py-3 text-[rgb(var(--muted))]">
-                    {Number(item.unit_price).toFixed(2)} {order.currency}
-                  </td>
-                  <td className="px-4 py-3 text-[rgb(var(--text))]">
-                    {(typeof item.line_total === "number" ? item.line_total : item.quantity * Number(item.unit_price)).toFixed(2)} {order.currency}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <>
+            <div className="space-y-2 md:hidden">
+              {(order.items ?? []).map((item) => {
+                const lineTotal = typeof item.line_total === "number" ? item.line_total : item.quantity * Number(item.unit_price);
+                const name = (item.product_name && item.product_name.trim()) ? item.product_name : shortId(item.product_id);
+                return (
+                  <div
+                    key={item.id}
+                    className="rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] p-3"
+                  >
+                    <p className="font-medium text-[rgb(var(--text))] text-sm">{name}</p>
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[rgb(var(--muted))]">
+                      <span>Qty: {item.quantity} × {Number(item.unit_price).toFixed(2)} {order.currency}</span>
+                      <span className="font-semibold text-[rgb(var(--text))]">{lineTotal.toFixed(2)} {order.currency}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="hidden overflow-x-auto rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] shadow-sm md:block">
+              <table className="w-full min-w-[400px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50">
+                    <th className="px-4 py-3 font-semibold text-[rgb(var(--text))]">Product</th>
+                    <th className="px-4 py-3 font-semibold text-[rgb(var(--text))]">Qty</th>
+                    <th className="px-4 py-3 font-semibold text-[rgb(var(--text))]">Unit price</th>
+                    <th className="px-4 py-3 font-semibold text-[rgb(var(--text))]">Row total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(order.items ?? []).map((item) => (
+                    <tr key={item.id} className="border-b border-[rgb(var(--border))]/60 last:border-b-0">
+                      <td className="px-4 py-3 text-[rgb(var(--text))]">
+                        {(item.product_name && item.product_name.trim()) ? item.product_name : shortId(item.product_id)}
+                      </td>
+                      <td className="px-4 py-3 text-[rgb(var(--muted))]">{item.quantity}</td>
+                      <td className="px-4 py-3 text-[rgb(var(--muted))]">
+                        {Number(item.unit_price).toFixed(2)} {order.currency}
+                      </td>
+                      <td className="px-4 py-3 text-[rgb(var(--text))]">
+                        {(typeof item.line_total === "number" ? item.line_total : item.quantity * Number(item.unit_price)).toFixed(2)} {order.currency}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
@@ -446,9 +468,9 @@ export default function OrderDetailPage() {
 
       {/* Reviews: only when order is completed and not refunded. Always show BOTH sections. */}
       {canReviewOrder(order) && (
-        <div className="mb-6 space-y-6">
+        <div className="mb-4 space-y-4 sm:mb-6 sm:space-y-6">
           {/* 1) Store Review – one form for the store of this order */}
-          <div className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 shadow-sm">
+          <div className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-4 shadow-sm sm:p-6">
             <h2 className="mb-3 text-lg font-semibold text-[rgb(var(--text))]">Review store</h2>
             {reviewsLoading ? (
               <p className="text-sm text-[rgb(var(--muted))]">Loading…</p>
@@ -472,7 +494,7 @@ export default function OrderDetailPage() {
           </div>
 
           {/* 2) Product Review – one form per product in the order */}
-          <div className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 shadow-sm">
+          <div className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-4 shadow-sm sm:p-6">
             <h2 className="mb-4 text-lg font-semibold text-[rgb(var(--text))]">Review products</h2>
             {reviewsLoading ? (
               <p className="text-sm text-[rgb(var(--muted))]">Loading…</p>
@@ -527,9 +549,9 @@ export default function OrderDetailPage() {
 
       <Link
         href="/orders"
-        className="mt-8 inline-block text-sm font-medium text-[rgb(var(--primary))] hover:underline"
+        className="mt-6 flex min-h-[44px] items-center justify-center rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] text-sm font-medium text-[rgb(var(--primary))] transition hover:bg-[rgb(var(--border))]/10 sm:mt-8 sm:inline-flex sm:min-h-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:hover:underline"
       >
-        Back to orders
+        ← Back to orders
       </Link>
     </div>
   );

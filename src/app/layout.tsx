@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { CustomerMobileNavWrapper } from "./components/CustomerMobileNavWrapper";
 import { LocaleProvider } from "./components/LocaleProvider";
 import { ThemeProvider } from "./components/theme-provider";
 import "./globals.css";
@@ -37,7 +38,9 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[rgb(var(--bg))] text-[rgb(var(--text))] overflow-x-hidden min-w-0`}
       >
         <ThemeProvider>
-          <LocaleProvider>{children}</LocaleProvider>
+          <LocaleProvider>
+            <CustomerMobileNavWrapper>{children}</CustomerMobileNavWrapper>
+          </LocaleProvider>
         </ThemeProvider>
       </body>
     </html>

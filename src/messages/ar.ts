@@ -1,6 +1,7 @@
 export const ar = {
   // Nav & common
   home: "الرئيسية",
+  navAccount: "حسابي",
   mobiles: "موبايلات",
   accessories: "إكسسوارات",
   cart: "السلة",
@@ -40,6 +41,7 @@ export const ar = {
   buyNow: "اشتري الآن",
   protectionText: "دفع آمن. حماية المشتري للطلبات المؤهلة.",
   inStockLabel: "متوفر",
+  verifiedLabel: "موثق",
   soldRecently: (n: number) => `${n} مبيعة في آخر 7 أيام`,
   visitStore: "زيارة المتجر",
   backToShop: "العودة للمتجر",
@@ -61,7 +63,7 @@ export const ar = {
   apply: "تطبيق",
   applyFilters: "تطبيق الفلاتر",
 
-  // Homepage
+  // Homepage (shared keys used elsewhere)
   heroHeadline: "موبايلات وإكسسوارات، سوق واحد",
   heroSubheadline: "اكتشف منتجات من بائعين موثقين. دفع سريع وطلبات آمنة.",
   shopNow: "تسوق الآن",
@@ -134,6 +136,7 @@ export const ar = {
   enterPin: "Enter your PIN to sign in",
   signIn: "Sign in",
   signingIn: "Signing in…",
+  loginTrustLine: "وصول آمن لنقطة البيع",
   loading: "Loading…",
 
   // Theme
@@ -170,7 +173,10 @@ export const ar = {
   disputeStatusRejected: "مرفوض",
 
   // Auth
-  authTitle: "المصادقة",
+  authTitle: "الحساب",
+  authSubtitle: "تسجيل دخول آمن. الوصول لطلباتك وإدارة حسابك.",
+  signUpHelper: "أنشئ حساباً للتسوق ومتابعة الطلبات وإدارة ملفك.",
+  loginHelper: "سجّل الدخول للوصول لطلباتك وحسابك.",
   signUp: "إنشاء حساب",
   login: "تسجيل الدخول",
   email: "البريد الإلكتروني",

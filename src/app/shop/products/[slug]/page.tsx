@@ -6,7 +6,7 @@ async function getProductWithStore(id: string) {
   const supabase = createSupabaseAdmin();
   const { data: product } = await supabase
     .from("products")
-    .select("id, store_id, name, description, price, currency")
+    .select("id, store_id, name, description, price, currency, image_url")
     .eq("id", id)
     .eq("is_active", true)
     .single();
@@ -17,7 +17,7 @@ async function getProductWithStore(id: string) {
     .eq("id", (product as { store_id: string }).store_id)
     .maybeSingle();
   return {
-    product: product as { id: string; store_id: string; name: string; description: string | null; price: number; currency: string },
+    product: product as { id: string; store_id: string; name: string; description: string | null; price: number; currency: string; image_url?: string | null },
     store: store as { id: string; name: string; slug: string; is_verified: boolean } | null,
   };
 }
@@ -65,6 +65,7 @@ export default async function ProductPage({
         description: product.description ?? null,
         price: Number(product.price),
         currency: product.currency ?? "USD",
+        image_url: product.image_url ?? null,
       }}
       store={store ? { name: store.name, slug: store.slug, is_verified: store.is_verified } : null}
     />

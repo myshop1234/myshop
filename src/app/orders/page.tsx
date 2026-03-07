@@ -180,8 +180,8 @@ export default function OrdersPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl min-w-0 px-4 py-6 sm:py-10">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[rgb(var(--border))]/60 pb-4 sm:pb-6">
+    <div className="mx-auto max-w-4xl min-w-0 px-3 py-4 sm:px-4 sm:py-10">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[rgb(var(--border))]/60 pb-3 sm:mb-6 sm:pb-6">
         <h1 className="text-2xl font-bold tracking-tight text-[rgb(var(--text))] sm:text-3xl">
           Orders
         </h1>
@@ -207,17 +207,51 @@ export default function OrdersPage() {
       )}
 
       {orders.length === 0 ? (
-        <div className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-12 text-center shadow-sm">
+        <div className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-8 text-center shadow-sm sm:p-12">
           <p className="text-[rgb(var(--muted))]">No orders yet</p>
           <Link
             href="/shop"
-            className="mt-6 inline-block rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-medium text-[rgb(var(--bg))] transition hover:opacity-90"
+            className="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-medium text-[rgb(var(--bg))] transition hover:opacity-90 sm:mt-6"
           >
             Back to shop
           </Link>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] shadow-sm">
+        <>
+          {/* Mobile: order cards — readable and tappable */}
+          <div className="space-y-3 md:hidden">
+            {orders.map((o) => (
+              <Link
+                key={o.id}
+                href={`/orders/${encodeURIComponent(o.id)}`}
+                className="block rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-4 shadow-sm transition active:scale-[0.99] hover:border-[rgb(var(--border))]/80"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-sm font-medium text-[rgb(var(--primary))]">
+                    {shortId(o.id)}
+                  </span>
+                  <span className="text-lg font-bold text-[rgb(var(--text))]">
+                    {Number(o.total_amount).toFixed(2)} {o.currency}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-[rgb(var(--muted))]">
+                  {o.created_at ? new Date(o.created_at).toLocaleString() : "—"}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <span className="inline-flex items-center rounded-full border border-[rgb(var(--border))]/60 bg-[rgb(var(--bg))]/50 px-2.5 py-1 text-xs font-medium text-[rgb(var(--text))]">
+                    {o.payment_status}
+                  </span>
+                  <span className="inline-flex items-center rounded-full border border-[rgb(var(--border))]/60 bg-[rgb(var(--bg))]/50 px-2.5 py-1 text-xs font-medium text-[rgb(var(--text))]">
+                    {o.status}
+                  </span>
+                </div>
+                <p className="mt-3 text-sm font-medium text-[rgb(var(--primary))]">View order →</p>
+              </Link>
+            ))}
+          </div>
+
+          {/* Desktop: table */}
+          <div className="hidden overflow-x-auto rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] shadow-sm md:block">
           <table className="w-full min-w-[500px] text-left text-sm">
             <thead>
               <tr className="border-b border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50">
@@ -396,7 +430,8 @@ export default function OrdersPage() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
     </div>
   );

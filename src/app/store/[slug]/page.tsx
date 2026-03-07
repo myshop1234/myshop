@@ -33,6 +33,7 @@ type ProductRow = {
   is_unlimited: boolean;
   product_type: string;
   created_at: string;
+  image_url?: string | null;
 };
 
 async function getStoreBySlug(slug: string): Promise<StoreRow | null> {
@@ -95,7 +96,7 @@ async function getProducts(
   if (sort === "featured") {
     const { data } = await supabase
       .from("products_with_score")
-      .select("id, name, description, price, currency, avg_rating, reviews_count, ranking_score, stock, is_unlimited, product_type, created_at")
+      .select("id, name, description, price, currency, avg_rating, reviews_count, ranking_score, stock, is_unlimited, product_type, created_at, image_url")
       .eq("store_id", storeId)
       .eq("is_active", true)
       .order("ranking_score", { ascending: false });
@@ -108,7 +109,7 @@ async function getProducts(
 
   let query = supabase
     .from("products_with_rating")
-    .select("id, name, description, price, currency, avg_rating, reviews_count, stock, is_unlimited, product_type, created_at")
+    .select("id, name, description, price, currency, avg_rating, reviews_count, stock, is_unlimited, product_type, created_at, image_url")
     .eq("store_id", storeId)
     .eq("is_active", true);
 

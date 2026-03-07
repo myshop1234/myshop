@@ -39,15 +39,18 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[rgb(var(--bg))]">
-      <div className="w-full max-w-sm rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-8 shadow-sm">
-        <h1 className="mb-2 text-center text-xl font-semibold text-[rgb(var(--text))]">
+    <div className="flex min-h-screen items-center justify-center px-4 py-8 bg-[rgb(var(--bg))] text-[rgb(var(--text))]">
+      <div className="w-full max-w-sm rounded-2xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] p-6 shadow-sm sm:p-8">
+        <h1 className="text-center text-xl font-bold tracking-tight text-[rgb(var(--text))] sm:text-2xl">
           {t("loginTitle")}
         </h1>
-        <p className="mb-6 text-center text-sm text-[rgb(var(--muted))]">
+        <p className="mt-2 text-center text-sm text-[rgb(var(--muted))]">
           {t("enterPin")}
         </p>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <p className="mt-1 text-center text-xs text-[rgb(var(--muted))]/80">
+          {t("loginTrustLine")}
+        </p>
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <input
             type="password"
             inputMode="numeric"
@@ -56,19 +59,22 @@ function LoginForm() {
             placeholder="PIN"
             value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8))}
-            className="w-full rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))] px-4 py-3 text-center text-lg tracking-[0.5em] text-[rgb(var(--text))] placeholder:text-[rgb(var(--muted))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
+            className="w-full min-h-[48px] rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--bg))] px-4 py-3 text-center text-lg tracking-[0.5em] text-[rgb(var(--text))] placeholder:text-[rgb(var(--muted))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] disabled:opacity-50"
             disabled={loading}
             autoFocus
           />
           {error ? (
-            <div role="alert" className="text-center text-sm text-red-600">
+            <div
+              role="alert"
+              className="rounded-xl border border-red-500/50 bg-red-500/10 px-3 py-2.5 text-center text-sm text-red-600 dark:text-red-400"
+            >
               {error}
             </div>
           ) : null}
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-[rgb(var(--primary))] py-3 font-medium text-[rgb(var(--bg))] transition hover:opacity-90 disabled:opacity-50"
+            className="w-full min-h-[48px] rounded-xl bg-[rgb(var(--primary))] py-3 text-base font-semibold text-[rgb(var(--bg))] shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] disabled:opacity-50"
           >
             {loading ? t("signingIn") : t("signIn")}
           </button>
@@ -81,8 +87,8 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <Suspense fallback={
-      <div className="flex min-h-screen items-center justify-center bg-[rgb(var(--bg))]">
-        <div className="text-[rgb(var(--muted))]">Loading…</div>
+      <div className="flex min-h-screen items-center justify-center bg-[rgb(var(--bg))] text-[rgb(var(--text))]">
+        <p className="text-sm text-[rgb(var(--muted))]">Loading…</p>
       </div>
     }>
       <LoginForm />

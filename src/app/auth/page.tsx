@@ -161,15 +161,15 @@ export default function AuthPage() {
   };
 
   const inputClass =
-    "mb-4 w-full rounded-md border border-[rgb(var(--border))] bg-[rgb(var(--bg))] px-3 py-2.5 text-sm text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] disabled:opacity-50";
+    "w-full min-h-[48px] rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--bg))] px-4 py-3 text-base text-[rgb(var(--text))] placeholder:text-[rgb(var(--muted))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] disabled:opacity-50";
   const btnClass =
-    "rounded-md bg-[rgb(var(--primary))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--bg))] transition hover:opacity-90 disabled:opacity-50";
+    "min-h-[48px] w-full rounded-xl bg-[rgb(var(--primary))] px-4 py-3 text-base font-semibold text-[rgb(var(--bg))] shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] disabled:opacity-50 sm:w-auto sm:min-w-[120px]";
   const cardClass =
-    "rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 shadow-sm";
+    "rounded-2xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] p-5 shadow-sm sm:p-6";
 
   if (authLoading) {
     return (
-      <div className="mx-auto max-w-md px-4 py-10">
+      <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
         <p className="text-[rgb(var(--muted))]">{t("loading")}</p>
       </div>
     );
@@ -177,23 +177,23 @@ export default function AuthPage() {
 
   if (noSupabaseConfig) {
     return (
-      <div className="mx-auto max-w-md px-4 py-10">
-        <div className="mb-6 flex items-center justify-between">
-          <h1 className="border-b border-[rgb(var(--border))]/60 pb-4 text-2xl font-bold tracking-tight text-[rgb(var(--text))]">
+      <div className="mx-auto max-w-md px-4 py-8 sm:py-10">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
+          <h1 className="text-xl font-bold tracking-tight text-[rgb(var(--text))] sm:text-2xl">
             {t("authTitle")}
           </h1>
           <LanguageSwitcher />
         </div>
-        <div className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 shadow-sm">
-          <p className="text-[rgb(var(--muted))]">
-            {t("supabaseNotConfigured")} Add <code className="rounded bg-[rgb(var(--border))] px-1.5 py-0.5 text-sm">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-            <code className="rounded bg-[rgb(var(--border))] px-1.5 py-0.5 text-sm">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to{" "}
-            <code className="rounded bg-[rgb(var(--border))] px-1.5 py-0.5 text-sm">.env.local</code> and restart the dev server.
+        <div className={cardClass}>
+          <p className="text-sm text-[rgb(var(--muted))]">
+            {t("supabaseNotConfigured")} Add <code className="rounded bg-[rgb(var(--border))]/50 px-1.5 py-0.5 text-xs">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+            <code className="rounded bg-[rgb(var(--border))]/50 px-1.5 py-0.5 text-xs">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to{" "}
+            <code className="rounded bg-[rgb(var(--border))]/50 px-1.5 py-0.5 text-xs">.env.local</code> and restart the dev server.
           </p>
         </div>
         <Link
           href="/"
-          className="mt-6 inline-block text-sm font-medium text-[rgb(var(--primary))] hover:underline"
+          className="mt-5 flex min-h-[44px] items-center justify-center rounded-xl border border-[rgb(var(--border))]/80 text-sm font-medium text-[rgb(var(--primary))] transition hover:bg-[rgb(var(--primary))]/10 sm:mt-6 sm:inline-flex sm:min-h-0"
         >
           {t("backToHome")}
         </Link>
@@ -202,23 +202,28 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-10">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="border-b border-[rgb(var(--border))]/60 pb-4 text-2xl font-bold tracking-tight text-[rgb(var(--text))]">
-          {t("authTitle")}
-        </h1>
-        <div className="flex items-center gap-3">
+    <div className="mx-auto min-h-screen w-full max-w-md px-4 py-6 sm:py-10">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold tracking-tight text-[rgb(var(--text))] sm:text-2xl">
+            {t("authTitle")}
+          </h1>
+          <p className="mt-1 text-sm text-[rgb(var(--muted))]">
+            {t("authSubtitle")}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
           <LanguageSwitcher />
           {user && (
             <>
-              <span className="text-sm text-[rgb(var(--muted))]">
+              <span className="hidden max-w-[140px] truncate text-sm text-[rgb(var(--muted))] sm:inline" title={user.email}>
                 {user.email}
               </span>
               <button
                 type="button"
                 onClick={handleLogout}
                 disabled={logoutLoading}
-                className="rounded-md border border-[rgb(var(--border))] bg-[rgb(var(--card))] px-3 py-1.5 text-sm font-medium text-[rgb(var(--text))] transition hover:opacity-90 disabled:opacity-50"
+                className="min-h-[44px] rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] px-3 py-2 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/20 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] disabled:opacity-50"
               >
                 {logoutLoading ? "…" : t("logout")}
               </button>
@@ -228,134 +233,154 @@ export default function AuthPage() {
       </div>
 
       {!user ? (
-        <div className="space-y-8">
+        <div className="space-y-6 sm:space-y-8">
           <form className={cardClass} onSubmit={handleSignUp}>
-            <h2 className="mb-4 text-lg font-semibold text-[rgb(var(--text))]">
+            <h2 className="mb-1 text-lg font-semibold text-[rgb(var(--text))]">
               {t("signUp")}
             </h2>
-            <label
-              htmlFor="signup-email"
-              className="mb-2 block text-sm font-medium text-[rgb(var(--text))]"
-            >
-              {t("email")}
-            </label>
-            <input
-              id="signup-email"
-              type="email"
-              autoComplete="email"
-              value={signUpEmail}
-              onChange={(e) => setSignUpEmail(e.target.value)}
-              disabled={signUpLoading}
-              className={inputClass}
-            />
-            <label
-              htmlFor="signup-password"
-              className="mb-2 block text-sm font-medium text-[rgb(var(--text))]"
-            >
-              {t("password")}
-            </label>
-            <input
-              id="signup-password"
-              type="password"
-              autoComplete="new-password"
-              value={signUpPassword}
-              onChange={(e) => setSignUpPassword(e.target.value)}
-              disabled={signUpLoading}
-              className={inputClass}
-            />
+            <p className="mb-4 text-xs text-[rgb(var(--muted))]">
+              {t("signUpHelper")}
+            </p>
+            <div className="space-y-4">
+              <div>
+                <label
+                  htmlFor="signup-email"
+                  className="mb-1.5 block text-sm font-medium text-[rgb(var(--text))]"
+                >
+                  {t("email")}
+                </label>
+                <input
+                  id="signup-email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={signUpEmail}
+                  onChange={(e) => setSignUpEmail(e.target.value)}
+                  disabled={signUpLoading}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="signup-password"
+                  className="mb-1.5 block text-sm font-medium text-[rgb(var(--text))]"
+                >
+                  {t("password")}
+                </label>
+                <input
+                  id="signup-password"
+                  type="password"
+                  autoComplete="new-password"
+                  value={signUpPassword}
+                  onChange={(e) => setSignUpPassword(e.target.value)}
+                  disabled={signUpLoading}
+                  className={inputClass}
+                />
+              </div>
+            </div>
             <button
               type="submit"
               disabled={signUpLoading}
-              className={btnClass}
+              className={`mt-5 ${btnClass}`}
             >
-              {signUpLoading ? "…" : t("signUpButton")}
+              {signUpLoading ? t("loading") : t("signUpButton")}
             </button>
             {signUpMessage && (
-              <p
-                className={`mt-3 text-sm ${
+              <div
+                className={`mt-4 rounded-xl border px-3 py-2.5 text-sm ${
                   signUpMessage.type === "error"
-                    ? "text-red-600"
-                    : "font-medium text-green-600"
+                    ? "border-red-500/50 bg-red-500/10 text-red-600 dark:text-red-400"
+                    : "border-green-500/50 bg-green-500/10 font-medium text-green-700 dark:text-green-400"
                 }`}
                 role={signUpMessage.type === "error" ? "alert" : "status"}
               >
                 {signUpMessage.text}
-              </p>
+              </div>
             )}
           </form>
 
           <form className={cardClass} onSubmit={handleLogin}>
-            <h2 className="mb-4 text-lg font-semibold text-[rgb(var(--text))]">
+            <h2 className="mb-1 text-lg font-semibold text-[rgb(var(--text))]">
               {t("login")}
             </h2>
-            <label
-              htmlFor="login-email"
-              className="mb-2 block text-sm font-medium text-[rgb(var(--text))]"
-            >
-              {t("email")}
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              autoComplete="email"
-              value={loginEmail}
-              onChange={(e) => setLoginEmail(e.target.value)}
-              disabled={loginLoading}
-              className={inputClass}
-            />
-            <label
-              htmlFor="login-password"
-              className="mb-2 block text-sm font-medium text-[rgb(var(--text))]"
-            >
-              {t("password")}
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              autoComplete="current-password"
-              value={loginPassword}
-              onChange={(e) => setLoginPassword(e.target.value)}
-              disabled={loginLoading}
-              className={inputClass}
-            />
-            <button type="submit" disabled={loginLoading} className={btnClass}>
-              {loginLoading ? "…" : t("loginButton")}
+            <p className="mb-4 text-xs text-[rgb(var(--muted))]">
+              {t("loginHelper")}
+            </p>
+            <div className="space-y-4">
+              <div>
+                <label
+                  htmlFor="login-email"
+                  className="mb-1.5 block text-sm font-medium text-[rgb(var(--text))]"
+                >
+                  {t("email")}
+                </label>
+                <input
+                  id="login-email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  disabled={loginLoading}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="login-password"
+                  className="mb-1.5 block text-sm font-medium text-[rgb(var(--text))]"
+                >
+                  {t("password")}
+                </label>
+                <input
+                  id="login-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  disabled={loginLoading}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+            <button type="submit" disabled={loginLoading} className={`mt-5 ${btnClass}`}>
+              {loginLoading ? t("loading") : t("loginButton")}
             </button>
             {loginMessage && (
-              <p
-                className={`mt-3 text-sm ${
+              <div
+                className={`mt-4 rounded-xl border px-3 py-2.5 text-sm ${
                   loginMessage.type === "error"
-                    ? "text-red-600"
-                    : "font-medium text-green-600"
+                    ? "border-red-500/50 bg-red-500/10 text-red-600 dark:text-red-400"
+                    : "border-green-500/50 bg-green-500/10 font-medium text-green-700 dark:text-green-400"
                 }`}
                 role={loginMessage.type === "error" ? "alert" : "status"}
               >
                 {loginMessage.text}
-              </p>
+              </div>
             )}
           </form>
         </div>
       ) : (
         <div className={cardClass}>
-          <p className="text-[rgb(var(--muted))]">
-            You are signed in as {user.email}
+          <p className="text-sm text-[rgb(var(--muted))]">
+            Signed in as <span className="font-medium text-[rgb(var(--text))]">{user.email}</span>
           </p>
-          <div className="mt-4 flex flex-wrap gap-3">
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3">
             <Link
               href="/merchant"
-              className="rounded-md border border-[rgb(var(--border))] bg-[rgb(var(--card))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/30"
+              className="min-h-[44px] flex items-center justify-center rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--bg))]/50 px-4 py-2.5 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/20 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
             >
               {t("myStoreMerchant")}
             </Link>
             <Link
               href="/merchant/onboarding"
-              className="rounded-md border border-[rgb(var(--border))] bg-[rgb(var(--card))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/30"
+              className="min-h-[44px] flex items-center justify-center rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--bg))]/50 px-4 py-2.5 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/20 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
             >
               {t("merchantOnboarding")}
             </Link>
             <Link
               href="/admin"
-              className="rounded-md border border-[rgb(var(--border))] bg-[rgb(var(--card))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/30"
+              className="min-h-[44px] flex items-center justify-center rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--bg))]/50 px-4 py-2.5 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/20 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
             >
               {t("adminDashboard")}
             </Link>
@@ -364,22 +389,16 @@ export default function AuthPage() {
             type="button"
             onClick={handleLogout}
             disabled={logoutLoading}
-            className={`mt-4 ${btnClass}`}
+            className={`mt-5 ${btnClass}`}
           >
-            {logoutLoading ? "…" : t("logout")}
+            {logoutLoading ? t("loading") : t("logout")}
           </button>
         </div>
       )}
 
-      {sessionExists !== null && (
-        <p className="mt-4 text-xs text-[rgb(var(--muted))]" aria-hidden="true">
-          Session: {sessionExists ? "yes" : "no"}
-        </p>
-      )}
-
       <Link
         href="/"
-        className="mt-6 inline-block text-sm font-medium text-[rgb(var(--primary))] hover:underline"
+        className="mt-6 flex min-h-[44px] items-center justify-center rounded-xl border border-[rgb(var(--border))]/60 text-sm font-medium text-[rgb(var(--muted))] transition hover:border-[rgb(var(--border))] hover:text-[rgb(var(--text))] sm:inline-flex sm:min-h-0"
       >
         {t("backToHome")}
       </Link>

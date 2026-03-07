@@ -2,7 +2,7 @@
 
 import { authedFetch } from "@/lib/authed-fetch";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type MerchantProduct = {
   id: string;
@@ -15,6 +15,7 @@ type MerchantProduct = {
   is_unlimited: boolean;
   stock: number | null;
   created_at: string;
+  image_url?: string | null;
 };
 
 type StoreOption = { id: string; name: string; slug: string; status: string };
@@ -110,6 +111,8 @@ export default function MerchantProductsPage() {
   const [form, setForm] = useState<FormProduct>(emptyForm);
   const [submitLoading, setSubmitLoading] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [uploadingImageId, setUploadingImageId] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const loadStores = useCallback(() => {
     authedFetch("/api/merchant/stores")
@@ -260,6 +263,61 @@ export default function MerchantProductsPage() {
   };
 
   const storeApproved = (storeId: string) => stores.find((s) => s.id === storeId)?.status === "approved";
+  const uploadProductImage = (productId: string, file: File) => {
+    setMessage(null);
+    setUploadingImageId(productId);
+    const form = new FormData();
+    form.set("file", file);
+    authedFetch(`/api/merchant/products/${productId}/image`, {
+      method: "POST",
+      body: form,
+    })
+      .then(async (res) => {
+        const body = await res.json().catch(() => ({}));
+        return { res, body };
+      })
+      .then(({ res, body }) => {
+        if (res.ok && body?.image_url) {
+          setMessage({ type: "success", text: "Image uploaded." });
+          setProducts((prev) =>
+            prev.map((p) => (p.id === productId ? { ...p, image_url: body.image_url } : p))
+          );
+          setEditingProduct((prev) =>
+            prev?.id === productId ? { ...prev, image_url: body.image_url } : prev
+          );
+        } else {
+          setMessage({ type: "error", text: (body?.error as string) || "Upload failed." });
+        }
+      })
+      .catch(() => setMessage({ type: "error", text: "Upload failed." }))
+      .finally(() => setUploadingImageId(null));
+  };
+
+  const removeProductImage = (productId: string) => {
+    setMessage(null);
+    setUploadingImageId(productId);
+    authedFetch(`/api/merchant/products/${productId}/image`, { method: "DELETE" })
+      .then(async (res) => {
+        const body = await res.json().catch(() => ({}));
+        return { res, body };
+      })
+      .then(({ res }) => {
+        if (res.ok) {
+          setMessage({ type: "success", text: "Image removed." });
+          setProducts((prev) =>
+            prev.map((p) => (p.id === productId ? { ...p, image_url: null } : p))
+          );
+          setEditingProduct((prev) =>
+            prev?.id === productId ? { ...prev, image_url: null } : prev
+          );
+        } else {
+          setMessage({ type: "error", text: "Failed to remove image." });
+        }
+      })
+      .catch(() => setMessage({ type: "error", text: "Failed to remove image." }))
+      .finally(() => setUploadingImageId(null));
+  };
+
   const handleToggleActive = (p: MerchantProduct) => {
     setMessage(null);
     if (!p.is_active && !storeApproved(p.store_id)) {
@@ -411,6 +469,7 @@ export default function MerchantProductsPage() {
           <table className="w-full min-w-[700px] text-left text-sm">
             <thead>
               <tr className="border-b border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50">
+                <th className="px-4 py-3 font-semibold text-[rgb(var(--text))]">Image</th>
                 <th className="px-4 py-3 font-semibold text-[rgb(var(--text))]">Name</th>
                 <th className="px-4 py-3 font-semibold text-[rgb(var(--text))]">Price</th>
                 <th className="px-4 py-3 font-semibold text-[rgb(var(--text))]">Type</th>
@@ -423,6 +482,15 @@ export default function MerchantProductsPage() {
             <tbody>
               {products.map((p) => (
                 <tr key={p.id} className="border-b border-[rgb(var(--border))]/60 last:border-b-0">
+                  <td className="px-4 py-3">
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-[rgb(var(--border))]/60 bg-[rgb(var(--bg))]/50">
+                      {p.image_url ? (
+                        <img src={p.image_url} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center text-lg text-[rgb(var(--muted))]/60" aria-hidden>📦</span>
+                      )}
+                    </div>
+                  </td>
                   <td className="px-4 py-3 font-medium text-[rgb(var(--text))]">{p.name}</td>
                   <td className="px-4 py-3 text-[rgb(var(--muted))]">
                     {Number(p.price).toFixed(2)} {p.currency}
@@ -493,6 +561,52 @@ export default function MerchantProductsPage() {
             <h2 id="product-modal-title" className="mb-4 text-xl font-semibold text-[rgb(var(--text))]">
               {modal === "add" ? "Add Product" : "Edit Product"}
             </h2>
+            {modal === "edit" && editingProduct && (
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-medium text-[rgb(var(--text))]">Product image</label>
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50">
+                    {editingProduct.image_url ? (
+                      <img src={editingProduct.image_url} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center text-2xl text-[rgb(var(--muted))]/60" aria-hidden>📦</span>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/jpg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) uploadProductImage(editingProduct.id, f);
+                        e.target.value = "";
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={!!uploadingImageId}
+                      className="rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--card))] px-3 py-1.5 text-sm font-medium text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/20 disabled:opacity-50"
+                    >
+                      {uploadingImageId === editingProduct.id ? "…" : "Upload image"}
+                    </button>
+                    {editingProduct.image_url && (
+                      <button
+                        type="button"
+                        onClick={() => removeProductImage(editingProduct.id)}
+                        disabled={!!uploadingImageId}
+                        className="rounded-lg border border-red-500/50 bg-red-500/10 px-3 py-1.5 text-sm font-medium text-red-500 hover:bg-red-500/20 disabled:opacity-50"
+                      >
+                        Remove image
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <p className="mt-1 text-xs text-[rgb(var(--muted))]">JPG, PNG or WebP, max 2MB</p>
+              </div>
+            )}
             <form onSubmit={handleSubmit} className="space-y-4">
               {modal === "add" && (
                 <div>

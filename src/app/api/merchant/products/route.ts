@@ -17,6 +17,7 @@ type ProductRow = {
   is_unlimited: boolean;
   stock: number | null;
   created_at: string;
+  image_url?: string | null;
 };
 
 function ensureMerchant(
@@ -168,7 +169,7 @@ export async function GET(request: Request) {
 
     const { data: products, error: productsError } = await supabase
       .from("products")
-      .select("id, store_id, name, price, currency, is_active, product_type, is_unlimited, stock, created_at")
+      .select("id, store_id, name, price, currency, is_active, product_type, is_unlimited, stock, created_at, image_url")
       .in("store_id", storeIds)
       .order("created_at", { ascending: false });
 
@@ -187,6 +188,7 @@ export async function GET(request: Request) {
       is_unlimited: Boolean(p.is_unlimited),
       stock: (p as ProductRow).stock == null ? null : Number((p as ProductRow).stock),
       created_at: p.created_at,
+      image_url: (p as ProductRow & { image_url?: string | null }).image_url ?? null,
     }));
 
     return NextResponse.json({ products: list });

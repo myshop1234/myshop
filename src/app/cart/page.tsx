@@ -239,24 +239,24 @@ export default function CartPage() {
   const currency = cart?.currency ?? "USD";
 
   return (
-    <div className="mx-auto max-w-2xl min-w-0 px-4 py-6 sm:py-10">
-      <h1 className="mb-6 border-b border-[rgb(var(--border))]/60 pb-4 text-2xl font-bold tracking-tight text-[rgb(var(--text))] sm:mb-8 sm:pb-6 sm:text-3xl">
+    <div className="mx-auto max-w-2xl min-w-0 px-3 py-4 sm:px-4 sm:py-10">
+      <h1 className="mb-4 border-b border-[rgb(var(--border))]/60 pb-3 text-xl font-bold tracking-tight text-[rgb(var(--text))] sm:mb-8 sm:pb-6 sm:text-3xl">
         Cart
       </h1>
 
       {isEmpty ? (
-        <div className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-12 text-center shadow-sm">
+        <div className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-8 text-center shadow-sm sm:p-12">
           <p className="text-[rgb(var(--muted))]">Your cart is empty</p>
           <Link
             href="/shop"
-            className="mt-6 inline-block rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-medium text-[rgb(var(--bg))] transition hover:opacity-90"
+            className="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-medium text-[rgb(var(--bg))] transition hover:opacity-90 sm:mt-6"
           >
             Back to shop
           </Link>
         </div>
       ) : (
         <>
-          <ul className="space-y-4">
+          <ul className="space-y-3 sm:space-y-4">
             {items.map((item) => {
               const lineTotal = item.price * item.quantity;
               const atMax = item.maxQuantity != null && item.quantity >= item.maxQuantity;
@@ -265,11 +265,11 @@ export default function CartPage() {
               return (
                 <li
                   key={item.cartItemId}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-5 shadow-sm"
+                  className="flex flex-col gap-3 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-4 shadow-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:p-5"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold text-[rgb(var(--text))] break-words">{item.name}</p>
-                    <p className="text-sm text-[rgb(var(--muted))]">
+                    <p className="font-bold text-[rgb(var(--text))] break-words text-sm sm:text-base">{item.name}</p>
+                    <p className="mt-0.5 text-xs text-[rgb(var(--muted))] sm:text-sm">
                       {item.price.toFixed(2)} {item.currency} × {item.quantity}
                     </p>
                     {msg && (
@@ -281,7 +281,7 @@ export default function CartPage() {
                       <p className="mt-1 text-xs text-[rgb(var(--muted))]">Max stock reached</p>
                     )}
                   </div>
-                  <div className="flex flex-shrink-0 items-center gap-2">
+                  <div className="flex flex-shrink-0 items-center justify-between gap-2 sm:justify-end">
                     <div className="flex items-center gap-0 rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50">
                       <button
                         type="button"
@@ -322,7 +322,7 @@ export default function CartPage() {
                         +
                       </button>
                     </div>
-                    <p className="font-semibold text-[rgb(var(--text))]">
+                    <p className="font-semibold text-[rgb(var(--text))] text-sm sm:text-base">
                       {lineTotal.toFixed(2)} {item.currency}
                     </p>
                   </div>
@@ -331,24 +331,24 @@ export default function CartPage() {
             })}
           </ul>
 
-          <div className="mt-6 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 shadow-sm">
-            <p className="text-xl font-bold text-[rgb(var(--text))]">
+          <div className="mt-4 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-4 shadow-sm sm:mt-6 sm:p-6">
+            <p className="text-lg font-bold text-[rgb(var(--text))] sm:text-xl">
               Subtotal: {subtotal.toFixed(2)} {currency}
             </p>
           </div>
 
-          <div className="mt-6 flex flex-col gap-4">
+          <div className="mt-4 flex flex-col gap-3 sm:mt-6 sm:gap-4">
             <button
               type="button"
               onClick={handleCheckout}
               disabled={checkoutLoading}
-              className="w-full min-h-[48px] rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-bold text-[rgb(var(--bg))] transition hover:opacity-90 disabled:opacity-50"
+              className="w-full min-h-[52px] rounded-xl bg-[rgb(var(--primary))] px-6 py-3.5 text-base font-bold text-[rgb(var(--bg))] shadow-md transition hover:opacity-90 disabled:opacity-50 sm:min-h-[48px]"
             >
               {checkoutLoading ? "Checkout…" : "Checkout"}
             </button>
             <Link
               href="/shop"
-              className="text-center text-sm font-medium text-[rgb(var(--muted))] hover:text-[rgb(var(--text))]"
+              className="flex min-h-[44px] items-center justify-center rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] text-center text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/10"
             >
               Continue shopping
             </Link>

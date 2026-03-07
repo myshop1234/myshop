@@ -13,6 +13,7 @@ type ProductRow = {
   reviews_count: number;
   stock: number | null;
   is_unlimited: boolean;
+  image_url?: string | null;
 };
 
 type StoreRow = {
@@ -37,7 +38,7 @@ async function getProductDetail(id: string) {
 
   const { data: product, error: productError } = await supabase
     .from("products_with_rating")
-    .select("id, store_id, name, description, price, currency, avg_rating, reviews_count, stock, is_unlimited")
+    .select("id, store_id, name, description, price, currency, avg_rating, reviews_count, stock, is_unlimited, image_url")
     .eq("id", id)
     .eq("is_active", true)
     .maybeSingle();
@@ -125,6 +126,7 @@ async function getProductDetail(id: string) {
       reviews_count: productReviewsCount,
       stock: row.stock != null ? Number(row.stock) : null,
       is_unlimited: row.is_unlimited === true,
+      image_url: (row as { image_url?: string | null }).image_url ?? null,
     },
     store: storeRow
       ? {

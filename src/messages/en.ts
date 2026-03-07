@@ -1,6 +1,7 @@
 export const en = {
   // Nav & common
   home: "Home",
+  navAccount: "Account",
   mobiles: "Mobiles",
   accessories: "Accessories",
   cart: "Cart",
@@ -40,6 +41,7 @@ export const en = {
   buyNow: "Buy now",
   protectionText: "Secure checkout. Buyer protection on eligible orders.",
   inStockLabel: "In stock",
+  verifiedLabel: "Verified",
   soldRecently: (n: number) => `${n} sold in last 7 days`,
   visitStore: "Visit Store",
   backToShop: "Back to shop",
@@ -61,7 +63,7 @@ export const en = {
   apply: "Apply",
   applyFilters: "Apply Filters",
 
-  // Homepage
+  // Homepage (shared keys used elsewhere)
   heroHeadline: "Mobiles & Accessories, One Marketplace",
   heroSubheadline: "Discover products from verified sellers. Fast checkout, secure orders.",
   becomeSeller: "Become a seller",
@@ -136,6 +138,7 @@ export const en = {
   enterPin: "Enter your PIN to sign in",
   signIn: "Sign in",
   signingIn: "Signing in…",
+  loginTrustLine: "Secure POS access",
   loading: "Loading…",
 
   // Theme
@@ -171,7 +174,10 @@ export const en = {
   disputeStatusRejected: "rejected",
 
   // Auth
-  authTitle: "Auth",
+  authTitle: "Account",
+  authSubtitle: "Secure sign in. Access your orders and manage your account.",
+  signUpHelper: "Create an account to shop, track orders, and manage your profile.",
+  loginHelper: "Sign in to access your orders and account.",
   signUp: "Sign Up",
   login: "Login",
   email: "Email",

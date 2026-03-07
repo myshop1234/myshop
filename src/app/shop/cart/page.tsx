@@ -188,8 +188,8 @@ export default function CartPage() {
   const currency = cart?.currency ?? "USD";
 
   return (
-    <div className="mx-auto max-w-2xl min-w-0 px-4 sm:px-0">
-      <h1 className="mb-6 border-b border-[rgb(var(--border))]/60 pb-4 text-2xl font-bold tracking-tight text-[rgb(var(--text))] sm:mb-8 sm:pb-6 sm:text-3xl">
+    <div className="mx-auto max-w-2xl min-w-0 px-3 sm:px-0">
+      <h1 className="mb-4 border-b border-[rgb(var(--border))]/60 pb-3 text-xl font-bold tracking-tight text-[rgb(var(--text))] sm:mb-8 sm:pb-6 sm:text-3xl">
         {t("cartTitle")}
       </h1>
       {isEmpty ? (
@@ -203,16 +203,16 @@ export default function CartPage() {
           </Link>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           {items.map((item) => {
             const isUpdating = updatingId === item.cartItemId;
             return (
               <div
                 key={item.cartItemId}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-5 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg"
+                className="flex flex-col gap-3 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-4 shadow-sm transition-all duration-200 ease-out sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:p-5 sm:hover:-translate-y-0.5 sm:hover:shadow-lg"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="font-bold text-[rgb(var(--text))] break-words">{item.name}</p>
+                  <p className="font-bold text-[rgb(var(--text))] break-words text-sm sm:text-base">{item.name}</p>
                   <p className="font-medium text-[rgb(var(--text))]">
                     <span dir="ltr">{item.price.toLocaleString("en-US")} {item.currency} × {item.quantity}</span>
                   </p>
@@ -293,11 +293,11 @@ export default function CartPage() {
               </div>
             );
           })}
-          <div className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 shadow-sm">
-            <p className="text-xl font-bold text-[rgb(var(--text))]">
+          <div className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-4 shadow-sm sm:p-6">
+            <p className="text-lg font-bold text-[rgb(var(--text))] sm:text-xl">
               <>{t("total")}: <span dir="ltr">{subtotal.toLocaleString("en-US")} {currency}</span></>
             </p>
-            <p className="text-[rgb(var(--muted))]">
+            <p className="mt-0.5 text-sm text-[rgb(var(--muted))]">
               <span dir="ltr">{items.reduce((s, i) => s + i.quantity, 0)}</span> {t("items")}
             </p>
           </div>
@@ -315,7 +315,7 @@ export default function CartPage() {
             </Link>
             <Link
               href="/cart"
-              className="min-h-[48px] w-full flex items-center justify-center rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-bold text-[rgb(var(--bg))] shadow-lg transition hover:opacity-90 sm:w-auto"
+              className="min-h-[52px] w-full flex items-center justify-center rounded-xl bg-[rgb(var(--primary))] px-6 py-3.5 text-base font-bold text-[rgb(var(--bg))] shadow-lg transition hover:opacity-90 sm:min-h-[48px] sm:w-auto"
             >
               {t("checkout")}
             </Link>
