@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { FiltersDrawer } from "../components/FiltersDrawer";
 import { useLocale } from "../components/LocaleProvider";
 import { SidebarFilters } from "../components/SidebarFilters";
-import type { SidebarFilterState } from "../components/SidebarFilters";
+import type { SidebarFilterState, StoreOption } from "../components/SidebarFilters";
 
 export type SortOption = "featured" | "new" | "price_asc" | "price_desc" | "rating_desc";
 
@@ -17,6 +17,8 @@ type ShopMarketplaceLayoutProps = {
   currentQ?: string;
   inStock?: boolean;
   verified?: boolean;
+  stores?: StoreOption[];
+  initialFilters?: Partial<SidebarFilterState>;
   children: React.ReactNode;
 };
 
@@ -40,7 +42,6 @@ const DEFAULT_FILTER_STATE: SidebarFilterState = {
   shipping: undefined,
   minimumRating: undefined,
   productType: undefined,
-  escrowType: undefined,
   stock: undefined,
   vendors: undefined,
 };
@@ -52,6 +53,8 @@ export function ShopMarketplaceLayout({
   currentQ = "",
   inStock = false,
   verified = false,
+  stores = [],
+  initialFilters = {},
   children,
 }: ShopMarketplaceLayoutProps) {
   const { t } = useLocale();
@@ -69,6 +72,15 @@ export function ShopMarketplaceLayout({
     q?: string;
     inStock?: boolean;
     verified?: boolean;
+    priceMin?: number;
+    priceMax?: number;
+    minRating?: number;
+    productType?: string;
+    shippingGovernorate?: string;
+    shippingDistrict?: string;
+    shippingAddress?: string;
+    shippingLat?: number;
+    shippingLng?: number;
   } = {}) => {
     const category = overrides.category ?? categoryFromTitleKey(titleKey);
     const sort = overrides.sort ?? currentSort;
@@ -81,6 +93,15 @@ export function ShopMarketplaceLayout({
     if (q.trim()) params.set("q", q.trim());
     if (inStockVal) params.set("in_stock", "1");
     if (verifiedVal) params.set("verified", "1");
+    if (overrides.priceMin != null && Number.isFinite(overrides.priceMin)) params.set("price_min", String(overrides.priceMin));
+    if (overrides.priceMax != null && Number.isFinite(overrides.priceMax)) params.set("price_max", String(overrides.priceMax));
+    if (overrides.minRating != null && overrides.minRating >= 1 && overrides.minRating <= 5) params.set("min_rating", String(overrides.minRating));
+    if (overrides.productType === "physical" || overrides.productType === "digital") params.set("product_type", overrides.productType);
+    if (overrides.shippingGovernorate) params.set("shipping_governorate", overrides.shippingGovernorate);
+    if (overrides.shippingDistrict) params.set("shipping_district", overrides.shippingDistrict);
+    if (overrides.shippingAddress?.trim()) params.set("shipping_address", overrides.shippingAddress.trim());
+    if (overrides.shippingLat != null && Number.isFinite(overrides.shippingLat)) params.set("shipping_lat", String(overrides.shippingLat));
+    if (overrides.shippingLng != null && Number.isFinite(overrides.shippingLng)) params.set("shipping_lng", String(overrides.shippingLng));
     const qs = params.toString();
     return qs ? `/shop?${qs}` : "/shop";
   };
@@ -90,7 +111,33 @@ export function ShopMarketplaceLayout({
   };
 
   const handleApplyFilters = (filters: SidebarFilterState) => {
-    router.push(buildShopUrl());
+    const url = buildShopUrl({
+      inStock: filters.stock ?? inStock,
+      priceMin: filters.price?.min,
+      priceMax: filters.price?.max,
+      minRating: filters.minimumRating,
+      productType: filters.productType,
+      shippingGovernorate: filters.shipping?.governorateId,
+      shippingDistrict: filters.shipping?.districtId,
+      shippingAddress: filters.shipping?.addressDescription,
+      shippingLat: filters.shipping?.lat,
+      shippingLng: filters.shipping?.lng,
+    });
+    if (typeof window !== "undefined" && filters.shipping) {
+      try {
+        sessionStorage.setItem(
+          "myshop-shipping",
+          JSON.stringify({
+            address: filters.shipping.addressDescription ?? null,
+            lat: filters.shipping.lat ?? null,
+            lng: filters.shipping.lng ?? null,
+          })
+        );
+      } catch {
+        // ignore
+      }
+    }
+    router.push(url);
   };
 
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -116,6 +163,8 @@ export function ShopMarketplaceLayout({
       >
         <SidebarFilters
           inDrawer
+          stores={stores}
+          initialFilters={initialFilters}
           onApplyFilters={handleApplyFilters}
           onCloseDrawer={() => setFiltersDrawerOpen(false)}
         />
@@ -191,29 +240,33 @@ export function ShopMarketplaceLayout({
           </div>
         </section>
 
+        {/* شريط البحث منفصل عن الشريط الجانبي — نفس الحجم */}
+        <div className="w-full pt-3 md:pt-4">
+          <label htmlFor="shop-search" className="sr-only">{t("search")}</label>
+          <input
+            id="shop-search"
+            type="search"
+            value={searchDraft}
+            onChange={(e) => setSearchDraft(e.target.value)}
+            onBlur={applySearch}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                applySearch();
+              }
+            }}
+            placeholder={t("searchProductsPlaceholder")}
+            className="h-9 w-full max-w-[200px] rounded-md border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/90 px-3 py-2 text-[0.8125rem] font-normal text-[rgb(var(--text))] placeholder:text-[rgb(var(--muted))] focus:outline-none focus:ring-1 focus:ring-[rgb(var(--ring))] md:text-sm"
+          />
+        </div>
+
         {/* Sidebar | product grid */}
         <div className="flex w-full flex-col gap-3 pt-3 md:flex-row md:gap-0 md:pt-4">
-          <aside className="hidden w-[200px] shrink-0 border-r border-[rgb(var(--border))] bg-[rgb(var(--sidebar-bg))] px-2.5 py-3 md:block">
-            <label htmlFor="shop-search" className="sr-only">{t("search")}</label>
-            <input
-              id="shop-search"
-              type="search"
-              value={searchDraft}
-              onChange={(e) => setSearchDraft(e.target.value)}
-              onBlur={applySearch}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  applySearch();
-                }
-              }}
-              placeholder={t("searchProductsPlaceholder")}
-              className="mb-2 w-full rounded border border-[rgb(var(--border))]/70 bg-[rgb(var(--bg))] py-1.5 pl-2.5 pr-1.5 text-[0.8125rem] font-normal text-[rgb(var(--text))] placeholder:text-[rgb(var(--muted))] focus:outline-none focus:ring-1 focus:ring-[rgb(var(--ring))] focus:ring-offset-0 md:text-sm"
-            />
-            <SidebarFilters onApplyFilters={handleApplyFilters} />
+          <aside className="hidden w-[200px] shrink-0 border-r border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] px-2.5 py-3 md:block">
+            <SidebarFilters stores={stores} initialFilters={initialFilters} onApplyFilters={handleApplyFilters} />
           </aside>
-          <div className="min-w-0 flex-1 bg-[rgb(var(--bg))] py-2 md:py-3 md:pl-5">
-            {/* Section header bar — full width, rounded, same tone as product cards */}
+          {/* Products section: مرفوع لأعلى — الشريط الجانبي دون تغيير */}
+          <div className="min-w-0 flex-1 bg-[rgb(var(--bg))] -mt-6 pt-0 pb-2 md:-mt-8 md:pb-3 md:ps-5">
             <div className="mb-3 w-full rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--card-elevated))] px-3 py-1.5 md:px-4 md:py-2">
               <span className="block text-center text-[0.75rem] font-bold text-[rgb(var(--text))] md:text-sm">
                 {t(titleKey)}

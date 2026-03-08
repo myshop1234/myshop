@@ -42,6 +42,7 @@ export async function PATCH(request: Request) {
       name?: unknown;
       slug?: unknown;
       description?: unknown;
+      store_terms?: unknown;
     };
 
     const storeId = body.storeId;
@@ -100,6 +101,13 @@ export async function PATCH(request: Request) {
         body.description === null || body.description === ""
           ? null
           : String(body.description).trim();
+    }
+
+    if (body.store_terms !== undefined) {
+      updates.store_terms =
+        body.store_terms === null || body.store_terms === ""
+          ? null
+          : String(body.store_terms).trim();
     }
 
     if (Object.keys(updates).length === 0) {

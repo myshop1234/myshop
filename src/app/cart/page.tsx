@@ -1,6 +1,7 @@
 "use client";
 
 import { authedFetch } from "@/lib/authed-fetch";
+import { useLocale } from "@/app/components/LocaleProvider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -28,6 +29,7 @@ type LoadState = "idle" | "loading" | "loaded" | "unauthorized" | "error";
 
 export default function CartPage() {
   const router = useRouter();
+  const { t } = useLocale();
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [cart, setCart] = useState<CartData | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -153,10 +155,27 @@ export default function CartPage() {
     setCheckoutError(null);
     setCheckoutDebug(null);
     setCheckoutLoading(true);
+    let shippingPayload: { shipping_address?: string; shipping_lat?: number; shipping_lng?: number } = {};
+    try {
+      const raw = typeof window !== "undefined" ? sessionStorage.getItem("myshop-shipping") : null;
+      if (raw) {
+        const parsed = JSON.parse(raw) as { address?: string | null; lat?: number | null; lng?: number | null } | null;
+        if (parsed && (parsed.address != null || (parsed.lat != null && parsed.lng != null))) {
+          shippingPayload = {
+            shipping_address: typeof parsed.address === "string" ? parsed.address : undefined,
+            shipping_lat: typeof parsed.lat === "number" && Number.isFinite(parsed.lat) ? parsed.lat : undefined,
+            shipping_lng: typeof parsed.lng === "number" && Number.isFinite(parsed.lng) ? parsed.lng : undefined,
+          };
+        }
+      }
+    } catch {
+      // ignore
+    }
     try {
       const res = await authedFetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(shippingPayload),
       });
       const text = await res.text();
       let data: { error?: string; debug?: unknown; parentOrderId?: string } | null = null;
@@ -211,7 +230,7 @@ export default function CartPage() {
             href="/shop"
             className="text-sm font-medium text-[rgb(var(--primary))] hover:underline"
           >
-            Back to shop
+            {t("backToShop")}
           </Link>
         </div>
       </div>
@@ -227,7 +246,7 @@ export default function CartPage() {
           href="/shop"
           className="mt-4 inline-block text-sm font-medium text-[rgb(var(--primary))] hover:underline"
         >
-          Back to shop
+          {t("backToShop")}
         </Link>
       </div>
     );
@@ -251,7 +270,7 @@ export default function CartPage() {
             href="/shop"
             className="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[rgb(var(--primary))] px-6 py-3 font-medium text-[rgb(var(--bg))] transition hover:opacity-90 sm:mt-6"
           >
-            Back to shop
+            {t("backToShop")}
           </Link>
         </div>
       ) : (
@@ -270,7 +289,7 @@ export default function CartPage() {
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-[rgb(var(--text))] break-words text-sm sm:text-base">{item.name}</p>
                     <p className="mt-0.5 text-xs text-[rgb(var(--muted))] sm:text-sm">
-                      {item.price.toFixed(2)} {item.currency} × {item.quantity}
+                      <span dir="ltr" className="tabular-nums">{item.price.toFixed(2)}</span> {item.currency} × <span dir="ltr" className="tabular-nums">{item.quantity}</span>
                     </p>
                     {msg && (
                       <p className="mt-1 text-xs text-amber-600 dark:text-amber-400" role="alert">
@@ -278,14 +297,14 @@ export default function CartPage() {
                       </p>
                     )}
                     {atMax && !msg && (
-                      <p className="mt-1 text-xs text-[rgb(var(--muted))]">Max stock reached</p>
+                      <p className="mt-1 text-xs text-[rgb(var(--muted))]">{t("maxStockReached")}</p>
                     )}
                   </div>
                   <div className="flex flex-shrink-0 items-center justify-between gap-2 sm:justify-end">
                     <div className="flex items-center gap-0 rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))]/50">
                       <button
                         type="button"
-                        aria-label="Decrease quantity"
+                        aria-label={t("decreaseQuantity")}
                         disabled={updating}
                         onClick={() => handleSetQuantity(item, item.quantity - 1)}
                         className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-l-md text-[rgb(var(--text))] text-lg transition hover:bg-[rgb(var(--border))]/30 disabled:opacity-50 disabled:hover:bg-transparent"
@@ -309,12 +328,13 @@ export default function CartPage() {
                           }
                         }}
                         disabled={updating}
-                        aria-label="Quantity"
-                        className="h-11 min-h-[44px] w-12 border-0 bg-transparent py-1 text-center text-base font-medium text-[rgb(var(--text))] [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none focus:outline-none disabled:opacity-50"
+                        aria-label={t("quantity")}
+                        dir="ltr"
+                        className="h-11 min-h-[44px] w-12 border-0 bg-transparent py-1 text-center text-base font-medium text-[rgb(var(--text))] tabular-nums [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none focus:outline-none disabled:opacity-50"
                       />
                       <button
                         type="button"
-                        aria-label="Increase quantity"
+                        aria-label={t("increaseQuantity")}
                         disabled={updating || atMax}
                         onClick={() => handleSetQuantity(item, item.quantity + 1)}
                         className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-r-md text-[rgb(var(--text))] text-lg transition hover:bg-[rgb(var(--border))]/30 disabled:opacity-50 disabled:hover:bg-transparent"
@@ -323,7 +343,7 @@ export default function CartPage() {
                       </button>
                     </div>
                     <p className="font-semibold text-[rgb(var(--text))] text-sm sm:text-base">
-                      {lineTotal.toFixed(2)} {item.currency}
+                      <span dir="ltr" className="tabular-nums">{lineTotal.toFixed(2)}</span> {item.currency}
                     </p>
                   </div>
                 </li>
@@ -333,7 +353,7 @@ export default function CartPage() {
 
           <div className="mt-4 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-4 shadow-sm sm:mt-6 sm:p-6">
             <p className="text-lg font-bold text-[rgb(var(--text))] sm:text-xl">
-              Subtotal: {subtotal.toFixed(2)} {currency}
+              {t("subtotal")}: <span dir="ltr" className="tabular-nums">{subtotal.toFixed(2)}</span> {currency}
             </p>
           </div>
 
@@ -344,13 +364,13 @@ export default function CartPage() {
               disabled={checkoutLoading}
               className="w-full min-h-[52px] rounded-xl bg-[rgb(var(--primary))] px-6 py-3.5 text-base font-bold text-[rgb(var(--bg))] shadow-md transition hover:opacity-90 disabled:opacity-50 sm:min-h-[48px]"
             >
-              {checkoutLoading ? "Checkout…" : "Checkout"}
+              {checkoutLoading ? `${t("checkout")}…` : t("checkout")}
             </button>
             <Link
               href="/shop"
               className="flex min-h-[44px] items-center justify-center rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] text-center text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/10"
             >
-              Continue shopping
+              {t("continueShopping")}
             </Link>
           </div>
 

@@ -15,6 +15,8 @@ type StoreRow = {
   verification_requested_at: string | null;
   admin_note: string | null;
   reviewed_at: string | null;
+  logo_url: string | null;
+  store_terms: string | null;
 };
 
 type MerchantStoresResponse = {
@@ -31,8 +33,9 @@ export default function MerchantStorePage() {
   const [resubmitLoading, setResubmitLoading] = useState<string | null>(null);
   const [resubmitForm, setResubmitForm] = useState<Record<string, { name: string; slug: string; description: string }>>({});
   const [editingStoreId, setEditingStoreId] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState<Record<string, { name: string; slug: string; description: string }>>({});
+  const [editForm, setEditForm] = useState<Record<string, { name: string; slug: string; description: string; store_terms: string }>>({});
   const [updateLoading, setUpdateLoading] = useState<string | null>(null);
+  const [logoLoading, setLogoLoading] = useState<string | null>(null);
 
   const refetch = () => {
     setState("loading");
@@ -100,7 +103,7 @@ export default function MerchantStorePage() {
 
   const handleUpdateStore = (s: StoreRow) => {
     setMessage(null);
-    const form = editForm[s.id] ?? { name: s.name, slug: s.slug, description: s.description ?? "" };
+    const form = editForm[s.id] ?? { name: s.name, slug: s.slug, description: s.description ?? "", store_terms: s.store_terms ?? "" };
     setUpdateLoading(s.id);
     authedFetch("/api/merchant/stores/update", {
       method: "PATCH",
@@ -110,6 +113,7 @@ export default function MerchantStorePage() {
         name: form.name.trim(),
         slug: form.slug.trim().toLowerCase(),
         description: form.description.trim() || undefined,
+        store_terms: form.store_terms.trim() || undefined,
       }),
     })
       .then(async (res) => {
@@ -132,6 +136,51 @@ export default function MerchantStorePage() {
       })
       .catch(() => setMessage({ type: "error", text: "Update failed." }))
       .finally(() => setUpdateLoading(null));
+  };
+
+  const handleLogoUpload = (s: StoreRow, file: File) => {
+    setMessage(null);
+    setLogoLoading(s.id);
+    const formData = new FormData();
+    formData.append("file", file);
+    authedFetch(`/api/merchant/stores/${s.id}/logo`, {
+      method: "POST",
+      body: formData,
+    })
+      .then(async (res) => {
+        const body = await res.json().catch(() => ({}));
+        return { res, body };
+      })
+      .then(({ res, body }) => {
+        if (res.ok && body?.success) {
+          setMessage({ type: "success", text: "Logo updated." });
+          refetch();
+        } else {
+          setMessage({ type: "error", text: (body?.error as string) || "Upload failed." });
+        }
+      })
+      .catch(() => setMessage({ type: "error", text: "Upload failed." }))
+      .finally(() => setLogoLoading(null));
+  };
+
+  const handleLogoRemove = (s: StoreRow) => {
+    setMessage(null);
+    setLogoLoading(s.id);
+    authedFetch(`/api/merchant/stores/${s.id}/logo`, { method: "DELETE" })
+      .then(async (res) => {
+        const body = await res.json().catch(() => ({}));
+        return { res, body };
+      })
+      .then(({ res, body }) => {
+        if (res.ok && body?.success) {
+          setMessage({ type: "success", text: "Logo removed." });
+          refetch();
+        } else {
+          setMessage({ type: "error", text: (body?.error as string) || "Remove failed." });
+        }
+      })
+      .catch(() => setMessage({ type: "error", text: "Remove failed." }))
+      .finally(() => setLogoLoading(null));
   };
 
   const handleRequestVerification = (currentStoreId: string) => {
@@ -327,9 +376,17 @@ export default function MerchantStorePage() {
             ) : (
               <div key={s.id} className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 shadow-sm">
-                  <div>
-                    <p className="font-semibold text-[rgb(var(--text))]">{s.name}</p>
-                    <p className="text-sm text-[rgb(var(--muted))]">/{s.slug}</p>
+                  <div className="flex flex-wrap items-center gap-4">
+                    {s.logo_url ? (
+                      <img
+                        src={s.logo_url}
+                        alt=""
+                        className="h-14 w-14 shrink-0 rounded-xl border border-[rgb(var(--border))]/60 object-cover"
+                      />
+                    ) : null}
+                    <div>
+                      <p className="font-semibold text-[rgb(var(--text))]">{s.name}</p>
+                      <p className="text-sm text-[rgb(var(--muted))]">/{s.slug}</p>
                     {s.status === "approved" && (
                       <Link
                         href={`/store/${encodeURIComponent(s.slug)}`}
@@ -341,6 +398,7 @@ export default function MerchantStorePage() {
                     {s.status === "pending" && (
                       <p className="mt-2 text-sm text-[rgb(var(--muted))]">Waiting for admin approval</p>
                     )}
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {s.status === "approved" && editingStoreId !== s.id && (
@@ -350,7 +408,7 @@ export default function MerchantStorePage() {
                           setEditingStoreId(s.id);
                           setEditForm((prev) => ({
                             ...prev,
-                            [s.id]: { name: s.name, slug: s.slug, description: s.description ?? "" },
+                            [s.id]: { name: s.name, slug: s.slug, description: s.description ?? "", store_terms: s.store_terms ?? "" },
                           }));
                         }}
                         className="rounded-md border border-[rgb(var(--border))] bg-[rgb(var(--card))] px-2.5 py-1.5 text-xs font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/30"
@@ -405,7 +463,7 @@ export default function MerchantStorePage() {
                           onChange={(e) =>
                             setEditForm((prev) => ({
                               ...prev,
-                              [s.id]: { ...(prev[s.id] ?? { name: s.name, slug: s.slug, description: s.description ?? "" }), name: e.target.value },
+                              [s.id]: { ...(prev[s.id] ?? { name: s.name, slug: s.slug, description: s.description ?? "", store_terms: s.store_terms ?? "" }), name: e.target.value },
                             }))
                           }
                           className="w-full rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))] px-3 py-2 text-[rgb(var(--text))]"
@@ -420,7 +478,7 @@ export default function MerchantStorePage() {
                             setEditForm((prev) => ({
                               ...prev,
                               [s.id]: {
-                                ...(prev[s.id] ?? { name: s.name, slug: s.slug, description: s.description ?? "" }),
+                                ...(prev[s.id] ?? { name: s.name, slug: s.slug, description: s.description ?? "", store_terms: s.store_terms ?? "" }),
                                 slug: e.target.value.replace(/[^a-z0-9-]/gi, "").toLowerCase(),
                               },
                             }))
@@ -437,7 +495,7 @@ export default function MerchantStorePage() {
                             setEditForm((prev) => ({
                               ...prev,
                               [s.id]: {
-                                ...(prev[s.id] ?? { name: s.name, slug: s.slug, description: s.description ?? "" }),
+                                ...(prev[s.id] ?? { name: s.name, slug: s.slug, description: s.description ?? "", store_terms: s.store_terms ?? "" }),
                                 description: e.target.value,
                               },
                             }))
@@ -445,6 +503,61 @@ export default function MerchantStorePage() {
                           rows={3}
                           className="w-full rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))] px-3 py-2 text-[rgb(var(--text))]"
                         />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-[rgb(var(--text))]">Store terms (optional)</label>
+                        <textarea
+                          value={editForm[s.id]?.store_terms ?? s.store_terms ?? ""}
+                          onChange={(e) =>
+                            setEditForm((prev) => ({
+                              ...prev,
+                              [s.id]: {
+                                ...(prev[s.id] ?? { name: s.name, slug: s.slug, description: s.description ?? "", store_terms: s.store_terms ?? "" }),
+                                store_terms: e.target.value,
+                              },
+                            }))
+                          }
+                          rows={4}
+                          placeholder="Terms and conditions for your store. Shown on product pages."
+                          className="w-full rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--bg))] px-3 py-2 text-[rgb(var(--text))]"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-[rgb(var(--text))]">Store logo</label>
+                        <div className="flex flex-wrap items-center gap-3">
+                          {s.logo_url ? (
+                            <>
+                              <img
+                                src={s.logo_url}
+                                alt=""
+                                className="h-16 w-16 rounded-lg border border-[rgb(var(--border))]/60 object-cover"
+                              />
+                              <button
+                                type="button"
+                                disabled={!!logoLoading}
+                                onClick={() => handleLogoRemove(s)}
+                                className="rounded-md border border-[rgb(var(--border))] px-2.5 py-1.5 text-xs font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/20 disabled:opacity-50"
+                              >
+                                {logoLoading === s.id ? "…" : "Remove logo"}
+                              </button>
+                            </>
+                          ) : null}
+                          <label className="cursor-pointer rounded-md border border-[rgb(var(--border))] bg-[rgb(var(--bg))] px-3 py-1.5 text-xs font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/10">
+                            {s.logo_url ? "Change logo" : "Upload logo"}
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/jpg,image/png,image/webp"
+                              className="sr-only"
+                              disabled={!!logoLoading}
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) handleLogoUpload(s, file);
+                                e.target.value = "";
+                              }}
+                            />
+                          </label>
+                        </div>
+                        <p className="mt-1 text-xs text-[rgb(var(--muted))]">JPG, PNG or WebP, max 2MB.</p>
                       </div>
                       <div className="flex gap-2">
                         <button

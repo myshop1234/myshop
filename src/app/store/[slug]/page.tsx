@@ -18,6 +18,7 @@ type StoreRow = {
   description: string | null;
   is_verified: boolean;
   verification_status: string;
+  logo_url: string | null;
 };
 
 type ProductRow = {
@@ -40,7 +41,7 @@ async function getStoreBySlug(slug: string): Promise<StoreRow | null> {
   const supabase = createSupabaseAdmin();
   const { data } = await supabase
     .from("stores")
-    .select("id, name, description, is_verified, verification_status")
+    .select("id, name, description, is_verified, verification_status, logo_url")
     .eq("slug", slug)
     .eq("status", "approved")
     .maybeSingle();
@@ -211,6 +212,7 @@ export default async function StorePage({
           description: store.description,
           is_verified: store.is_verified,
           verification_status: store.verification_status,
+          logo_url: store.logo_url ?? null,
         }}
         storeReviews={storeReviews}
         storeBadge={storeBadge}

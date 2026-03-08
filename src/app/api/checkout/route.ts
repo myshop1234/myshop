@@ -30,6 +30,13 @@ export async function POST(request: Request) {
     }
     const supabase = createSupabaseServerClient(token);
 
+    let body: { shipping_address?: string; shipping_lat?: number; shipping_lng?: number } = {};
+    try {
+      body = (await request.json()) as typeof body;
+    } catch {
+      // no body or invalid JSON: proceed without shipping
+    }
+
     const { data, error } = await supabase.rpc("create_parent_order_from_cart");
 
     if (error) {
@@ -59,6 +66,28 @@ export async function POST(request: Request) {
 
     if (!parentOrderId) {
       return jsonError("Checkout failed", 500);
+    }
+
+    const shippingAddress =
+      typeof body.shipping_address === "string" ? body.shipping_address.trim() || null : null;
+    const shippingLat =
+      typeof body.shipping_lat === "number" && Number.isFinite(body.shipping_lat)
+        ? body.shipping_lat
+        : null;
+    const shippingLng =
+      typeof body.shipping_lng === "number" && Number.isFinite(body.shipping_lng)
+        ? body.shipping_lng
+        : null;
+    if (shippingAddress != null || shippingLat != null || shippingLng != null) {
+      await supabase
+        .from("parent_orders")
+        .update({
+          shipping_address: shippingAddress,
+          shipping_lat: shippingLat,
+          shipping_lng: shippingLng,
+        })
+        .eq("id", parentOrderId)
+        .eq("buyer_id", user.id);
     }
 
     return NextResponse.json({

@@ -12,6 +12,7 @@ type StoreInfo = {
   description: string | null;
   is_verified: boolean;
   verification_status: string;
+  logo_url: string | null;
 };
 
 type ProductInfo = {
@@ -93,7 +94,15 @@ export function StoreStorefrontContent({
 
       <header className="mb-8 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
+          <div className="flex flex-wrap items-start gap-4">
+            {store.logo_url ? (
+              <img
+                src={store.logo_url}
+                alt=""
+                className="h-16 w-16 shrink-0 rounded-xl border border-[rgb(var(--border))]/60 object-cover sm:h-20 sm:w-20"
+              />
+            ) : null}
+            <div>
             <h1 className="text-2xl font-bold tracking-tight text-[rgb(var(--text))] sm:text-3xl">
               {store.name}
             </h1>
@@ -134,6 +143,7 @@ export function StoreStorefrontContent({
                   <span className="text-[rgb(var(--muted))]">No reviews yet</span>
                 )}
               </span>
+            </div>
             </div>
           </div>
         </div>

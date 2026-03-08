@@ -18,6 +18,7 @@ type ProductRow = {
 
 type StoreRow = {
   name: string;
+  slug: string;
   is_verified: boolean;
 };
 
@@ -66,7 +67,7 @@ async function getProductDetail(id: string) {
 
   const { data: store, error: storeError } = await supabase
     .from("stores")
-    .select("name, is_verified")
+    .select("name, slug, is_verified")
     .eq("id", row.store_id)
     .maybeSingle();
 
@@ -131,6 +132,7 @@ async function getProductDetail(id: string) {
     store: storeRow
       ? {
           name: storeRow.name,
+          slug: storeRow.slug,
           is_verified: storeRow.is_verified,
           avg_rating: storeReviewsAvg,
           reviews_count: storeReviewsCount,

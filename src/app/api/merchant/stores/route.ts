@@ -37,7 +37,7 @@ export async function GET(request: Request) {
 
     const { data: stores, error: storesError } = await supabase
       .from("stores")
-      .select("id, name, slug, description, status, verification_status, is_verified, verification_requested_at, admin_note, reviewed_at")
+      .select("id, name, slug, description, status, verification_status, is_verified, verification_requested_at, admin_note, reviewed_at, logo_url, store_terms")
       .eq("owner_id", user.id);
 
     if (storesError) {
@@ -61,6 +61,8 @@ export async function GET(request: Request) {
         verification_requested_at: s.verification_requested_at ?? null,
         admin_note: (s as { admin_note?: string | null }).admin_note ?? null,
         reviewed_at: (s as { reviewed_at?: string | null }).reviewed_at ?? null,
+        logo_url: (s as { logo_url?: string | null }).logo_url ?? null,
+        store_terms: (s as { store_terms?: string | null }).store_terms ?? null,
       };
     });
 

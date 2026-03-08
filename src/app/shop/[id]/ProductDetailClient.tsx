@@ -144,6 +144,7 @@ type Data = {
   };
   store: {
     name: string;
+    slug?: string;
     is_verified: boolean;
     avg_rating: number;
     reviews_count: number;
@@ -259,10 +260,10 @@ export function ProductDetailClient({ data }: { data: Data }) {
           </div>
         </div>
 
-        {/* Middle column: vendor reputation block, title, rating, product info table, description */}
+        {/* Middle column: vendor trust block, title, rating, product info table */}
         <div className="min-w-0 lg:col-span-5">
           {store && (
-            <div className="mb-4 rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--card))]/50 px-4 py-3">
+            <div className="mb-4 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/50 px-4 py-3.5">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <span className="font-medium text-[rgb(var(--text))]">{store.name}</span>
                 {store.is_verified && (
@@ -353,22 +354,11 @@ export function ProductDetailClient({ data }: { data: Data }) {
               </tbody>
             </table>
           </div>
-
-          {product.description && (
-            <div className="mt-6 rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--bg))]/30 px-5 py-4">
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-[rgb(var(--muted))]">
-                Description
-              </h2>
-              <p className="leading-relaxed text-[rgb(var(--text))]">
-                {product.description}
-              </p>
-            </div>
-          )}
         </div>
 
         {/* Right column: sticky buy box */}
         <div className="lg:col-span-3">
-          <div className="lg:sticky lg:top-24 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] p-4 shadow-sm sm:p-5">
+          <div className="lg:sticky lg:top-24 rounded-xl border border-[rgb(var(--border))]/70 bg-[rgb(var(--card))] p-5 shadow-sm sm:p-6">
             <p className="text-xl font-bold text-[rgb(var(--primary))] sm:text-2xl">
               {Number(product.price).toFixed(2)} {product.currency}
             </p>
@@ -398,8 +388,8 @@ export function ProductDetailClient({ data }: { data: Data }) {
             )}
 
             {!outOfStock && (
-              <div className="mt-4">
-                <label htmlFor="qty-id" className="mb-1.5 block text-sm font-medium text-[rgb(var(--muted))]">
+              <div className="mt-5">
+                <label htmlFor="qty-id" className="mb-2 block text-sm font-medium text-[rgb(var(--muted))]">
                   {t("quantity")}
                 </label>
                 <div className="flex items-center gap-2">
@@ -432,7 +422,7 @@ export function ProductDetailClient({ data }: { data: Data }) {
               </div>
             )}
 
-            <div className="mt-5 space-y-3">
+            <div className="mt-6 space-y-3">
               {outOfStock ? (
                 <span
                   className="inline-block w-full rounded-xl border border-[rgb(var(--border))] bg-[rgb(var(--muted))]/20 py-3.5 text-center text-sm font-medium text-[rgb(var(--muted))] cursor-not-allowed"
@@ -462,16 +452,81 @@ export function ProductDetailClient({ data }: { data: Data }) {
               )}
             </div>
 
-            <p className="mt-4 text-xs text-[rgb(var(--muted))]">
+            <p className="mt-5 text-xs leading-relaxed text-[rgb(var(--muted))]">
               {t("protectionText")}
             </p>
           </div>
         </div>
       </div>
 
-      {/* Tabs: reviews */}
-      <div className="mt-12">
-        <div className="flex gap-1 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))]/50 p-1">
+      {/* Description section — own clear section below top area */}
+      {product.description && (
+        <section className="mt-10 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/40 px-5 py-6 sm:px-6 sm:py-8" aria-labelledby="product-description-heading">
+          <h2 id="product-description-heading" className="mb-4 text-base font-semibold uppercase tracking-wider text-[rgb(var(--muted))] sm:text-lg">
+            Description
+          </h2>
+          <p className="max-w-3xl leading-relaxed text-[rgb(var(--text))]">
+            {product.description}
+          </p>
+        </section>
+      )}
+
+      {/* About the seller / vendor trust section */}
+      {store && (
+        <section className="mt-10 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/40 px-5 py-6 sm:px-6 sm:py-8" aria-labelledby="about-seller-heading">
+          <h2 id="about-seller-heading" className="mb-4 text-base font-semibold uppercase tracking-wider text-[rgb(var(--muted))] sm:text-lg">
+            About the seller
+          </h2>
+          <div className="flex flex-wrap items-center gap-4 rounded-lg border border-[rgb(var(--border))]/40 bg-[rgb(var(--bg))]/30 p-4 sm:p-5">
+            <div className="min-w-0 flex-1">
+              <p className="font-medium text-[rgb(var(--text))]">{store.name}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-2 gap-y-1">
+                {store.is_verified && (
+                  <span className="rounded-md bg-green-600/20 px-2 py-0.5 text-xs font-medium text-green-400">
+                    {t("verifiedLabel")}
+                  </span>
+                )}
+                {storeBadge && (
+                  <span
+                    className={`rounded-md px-2 py-0.5 text-xs font-medium ${
+                      storeBadge.color === "gold"
+                        ? "bg-amber-500/20 text-amber-400"
+                        : storeBadge.color === "green"
+                          ? "bg-green-600/20 text-green-400"
+                          : "bg-blue-600/20 text-blue-400"
+                    }`}
+                  >
+                    {storeBadge.label}
+                  </span>
+                )}
+                {store.reviews_count > 0 && (
+                  <span className="flex items-center gap-1 text-sm text-[rgb(var(--muted))]">
+                    <StarRating rating={store.avg_rating} />
+                    <span>{Number(store.avg_rating).toFixed(1)}</span>
+                    <span>({store.reviews_count} {store.reviews_count === 1 ? "review" : "reviews"})</span>
+                  </span>
+                )}
+              </div>
+            </div>
+            {store.slug && (
+              <Link
+                href={`/store/${store.slug}`}
+                className="shrink-0 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/90 px-4 py-2.5 text-sm font-medium text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
+              >
+                {t("visitStore")}
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Reviews section — structured and prominent */}
+      <section className="mt-10" aria-labelledby="reviews-heading">
+        <h2 id="reviews-heading" className="mb-4 text-base font-semibold uppercase tracking-wider text-[rgb(var(--muted))] sm:text-lg">
+          Reviews
+        </h2>
+      <div className="rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/40 overflow-hidden p-4 sm:p-6">
+        <div className="flex gap-1 rounded-lg bg-[rgb(var(--bg))]/40 p-1">
           <button
             type="button"
             onClick={() => setActiveTab("product")}
@@ -495,39 +550,38 @@ export function ProductDetailClient({ data }: { data: Data }) {
             Store Reviews
           </button>
         </div>
-        <div className="mt-4 rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] p-6 shadow-sm">
+        <div className="mt-5">
           {activeTab === "product" && (
             <div>
-              <h3 className="mb-3 text-lg font-semibold text-[rgb(var(--text))]">Product Reviews</h3>
+              <div className="mb-4 flex flex-wrap items-center gap-3">
+                <h3 className="text-lg font-semibold text-[rgb(var(--text))]">Product Reviews</h3>
+                {productReviews.reviews_count > 0 && (
+                  <span className="flex items-center gap-1.5 rounded-md bg-[rgb(var(--bg))]/50 px-2.5 py-1 text-sm text-[rgb(var(--muted))]">
+                    <StarRating rating={productReviews.avg_rating} />
+                    <span>{Number(productReviews.avg_rating).toFixed(1)} · {productReviews.reviews_count} review{productReviews.reviews_count === 1 ? "" : "s"}</span>
+                  </span>
+                )}
+              </div>
               {eligibility.canReviewProduct && eligibility.eligibleProductOrderId && (
-                <div className="mb-4">
+                <div className="mb-5">
                   <button
                     type="button"
                     onClick={() => setReviewModal("product")}
-                    className="rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
+                    className="rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/90 px-4 py-2.5 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
                   >
                     Rate this product
                   </button>
                 </div>
               )}
-              <p className="mb-4 text-sm text-[rgb(var(--text))]">
-                {productReviews.reviews_count > 0 ? (
-                  <>
-                    <StarRating rating={productReviews.avg_rating} />
-                    <span className="ml-2 text-[rgb(var(--muted))]">
-                      {Number(productReviews.avg_rating).toFixed(1)} · {productReviews.reviews_count} review{productReviews.reviews_count === 1 ? "" : "s"}
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-[rgb(var(--muted))]">No product reviews yet.</span>
-                )}
-              </p>
+              {productReviews.reviews_count === 0 && (
+                <p className="text-sm text-[rgb(var(--muted))]">No product reviews yet.</p>
+              )}
               {productReviews.reviews_count > 0 ? (
-                <ul className="space-y-4">
+                <ul className="space-y-5">
                   {productReviews.latest.map((r, i) => (
                     <li
                       key={i}
-                      className="border-b border-[rgb(var(--border))]/50 pb-4 last:border-0 last:pb-0"
+                      className="rounded-xl border border-[rgb(var(--border))]/40 bg-[rgb(var(--bg))]/30 p-4 sm:p-5"
                     >
                       <div className="flex flex-wrap items-center gap-2 text-sm">
                         <StarRating rating={r.rating} />
@@ -540,7 +594,7 @@ export function ProductDetailClient({ data }: { data: Data }) {
                         </span>
                       </div>
                       {r.comment && (
-                        <p className="mt-2 text-sm text-[rgb(var(--text))]">{r.comment}</p>
+                        <p className="mt-2.5 text-sm leading-relaxed text-[rgb(var(--text))]">{r.comment}</p>
                       )}
                     </li>
                   ))}
@@ -550,36 +604,35 @@ export function ProductDetailClient({ data }: { data: Data }) {
           )}
           {activeTab === "store" && (
             <div>
-              <h3 className="mb-3 text-lg font-semibold text-[rgb(var(--text))]">Store Reviews</h3>
+              <div className="mb-4 flex flex-wrap items-center gap-3">
+                <h3 className="text-lg font-semibold text-[rgb(var(--text))]">Store Reviews</h3>
+                {storeReviews.reviews_count > 0 && (
+                  <span className="flex items-center gap-1.5 rounded-md bg-[rgb(var(--bg))]/50 px-2.5 py-1 text-sm text-[rgb(var(--muted))]">
+                    <StarRating rating={storeReviews.avg_rating} />
+                    <span>{Number(storeReviews.avg_rating).toFixed(1)} · {storeReviews.reviews_count} review{storeReviews.reviews_count === 1 ? "" : "s"}</span>
+                  </span>
+                )}
+              </div>
               {eligibility.canReviewStore && eligibility.eligibleStoreOrderId && (
-                <div className="mb-4">
+                <div className="mb-5">
                   <button
                     type="button"
                     onClick={() => setReviewModal("store")}
-                    className="rounded-xl border border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] px-4 py-2.5 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
+                    className="rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/90 px-4 py-2.5 text-sm font-medium text-[rgb(var(--text))] transition hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
                   >
                     Rate this store
                   </button>
                 </div>
               )}
-              <p className="mb-4 text-sm text-[rgb(var(--text))]">
-                {storeReviews.reviews_count > 0 ? (
-                  <>
-                    <StarRating rating={storeReviews.avg_rating} />
-                    <span className="ml-2 text-[rgb(var(--muted))]">
-                      {Number(storeReviews.avg_rating).toFixed(1)} · {storeReviews.reviews_count} review{storeReviews.reviews_count === 1 ? "" : "s"}
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-[rgb(var(--muted))]">No store reviews yet.</span>
-                )}
-              </p>
+              {storeReviews.reviews_count === 0 && (
+                <p className="text-sm text-[rgb(var(--muted))]">No store reviews yet.</p>
+              )}
               {storeReviews.reviews_count > 0 ? (
-                <ul className="space-y-4">
+                <ul className="space-y-5">
                   {storeReviews.latest.map((r, i) => (
                     <li
                       key={i}
-                      className="border-b border-[rgb(var(--border))]/50 pb-4 last:border-0 last:pb-0"
+                      className="rounded-xl border border-[rgb(var(--border))]/40 bg-[rgb(var(--bg))]/30 p-4 sm:p-5"
                     >
                       <div className="flex flex-wrap items-center gap-2 text-sm">
                         <StarRating rating={r.rating} />
@@ -592,7 +645,7 @@ export function ProductDetailClient({ data }: { data: Data }) {
                         </span>
                       </div>
                       {r.comment && (
-                        <p className="mt-2 text-sm text-[rgb(var(--text))]">{r.comment}</p>
+                        <p className="mt-2.5 text-sm leading-relaxed text-[rgb(var(--text))]">{r.comment}</p>
                       )}
                     </li>
                   ))}
@@ -602,6 +655,39 @@ export function ProductDetailClient({ data }: { data: Data }) {
           )}
         </div>
       </div>
+      </section>
+
+      {/* Related products / More from store */}
+      <section className="mt-10 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/40 px-5 py-6 sm:px-6 sm:py-8" aria-labelledby="related-heading">
+        <h2 id="related-heading" className="mb-4 text-base font-semibold uppercase tracking-wider text-[rgb(var(--muted))] sm:text-lg">
+          Related products
+        </h2>
+        {store?.slug ? (
+          <>
+            <p className="mb-4 text-sm text-[rgb(var(--text))]">
+              Browse more from this seller on their store.
+            </p>
+            <Link
+              href={`/store/${store.slug}`}
+              className="inline-flex items-center gap-2 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/90 px-4 py-3 text-sm font-medium text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
+            >
+              {t("visitStore")} — {store.name}
+            </Link>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-[rgb(var(--muted))]">
+              Visit the shop to discover more products.
+            </p>
+            <Link
+              href="/shop"
+              className="mt-2 inline-flex items-center gap-2 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/90 px-4 py-3 text-sm font-medium text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
+            >
+              {t("backToShop")}
+            </Link>
+          </>
+        )}
+      </section>
 
       {reviewModal === "product" && eligibility.eligibleProductOrderId && (
         <ReviewModal
