@@ -2,8 +2,8 @@ import { CartProvider } from "./CartContext";
 import { ShopLayoutClient } from "./ShopLayoutClient";
 
 export const metadata = {
-  title: "MyShop | Mobiles & Accessories",
-  description: "MyShop Store - Mobiles & Accessories",
+  title: "MyShop",
+  description: "MyShop Store",
 };
 
 export default function ShopLayout({

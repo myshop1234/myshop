@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale } from "@/app/components/LocaleProvider";
+import { authedFetch } from "@/lib/authed-fetch";
 import { AddToCartButton } from "./AddToCartButton";
 
 type Product = {
@@ -25,6 +26,7 @@ type StoreReviewItem = { rating: number; comment: string | null; created_at: str
 type StoreOtherProduct = { id: string; name: string; price: number; currency: string; image_url?: string | null; product_type?: string };
 
 type StoreInfo = {
+  sellerId?: string | null;
   name: string;
   slug: string;
   is_verified: boolean;
@@ -48,22 +50,47 @@ export function ProductDetailContent({
   const { t } = useLocale();
   const [quantity, setQuantity] = useState(1);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
-  const [stickyBarHidden, setStickyBarHidden] = useState(false);
-  const lineSentinelRef = useRef<HTMLDivElement>(null);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("");
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [reportSuccess, setReportSuccess] = useState(false);
+
+  const [favoriteCheckDone, setFavoriteCheckDone] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
+  const [userLoggedIn, setUserLoggedIn] = useState(false);
 
   useEffect(() => {
-    if (!store?.otherProducts?.length) return;
-    const el = lineSentinelRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([e]) => setStickyBarHidden(e.isIntersecting),
-      { rootMargin: "-1px 0px 0px 0px", threshold: 0 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [store?.otherProducts?.length]);
+    if (!reportSuccess) return;
+    const t = setTimeout(() => setReportSuccess(false), 4000);
+    return () => clearTimeout(t);
+  }, [reportSuccess]);
 
-  const maxQty = 99;
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const res = await authedFetch(
+        `/api/shop/favorites?productId=${encodeURIComponent(product.id)}`
+      );
+      if (cancelled) return;
+      setFavoriteCheckDone(true);
+      if (res.status === 401) {
+        setUserLoggedIn(false);
+        setIsFavorite(false);
+        return;
+      }
+      if (res.ok) {
+        setUserLoggedIn(true);
+        const data = await res.json().catch(() => ({}));
+        setIsFavorite(!!data?.isFavorite);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [product.id]);
+
+  const maxQty = 5; // قواعد الشراء: أقصى 5 قطع لكل منتج
   const qty = Math.max(1, Math.min(maxQty, quantity));
 
   const maxDescriptionLength = 400;
@@ -120,6 +147,56 @@ export function ProductDetailContent({
           </div>
         )}
 
+        {/* مقابل اسم المتجر: إضافة إلى المفضلة | التبليغ — خارج صندوق الدفع */}
+        {store && (
+          <div className="flex flex-wrap items-center justify-end gap-32 lg:col-span-8 lg:row-start-1">
+            <button
+              type="button"
+              disabled={favoriteLoading}
+              onClick={async () => {
+                if (!userLoggedIn) {
+                  window.location.href = "/auth";
+                  return;
+                }
+                setFavoriteLoading(true);
+                try {
+                  if (isFavorite) {
+                    const res = await authedFetch(
+                      `/api/shop/favorites?productId=${encodeURIComponent(product.id)}`,
+                      { method: "DELETE" }
+                    );
+                    if (res.ok) setIsFavorite(false);
+                  } else {
+                    const res = await authedFetch("/api/shop/favorites", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ productId: product.id }),
+                    });
+                    if (res.ok) setIsFavorite(true);
+                  }
+                } finally {
+                  setFavoriteLoading(false);
+                }
+              }}
+              title={favoriteCheckDone && !userLoggedIn ? t("loginToAddToFavorites") : undefined}
+              className="flex items-center gap-1.5 rounded-lg border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/80 px-5 py-2 text-sm font-medium text-[rgb(var(--text))] transition-colors hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] disabled:opacity-60"
+              aria-label={isFavorite ? t("removeFromFavorites") : t("addToFavorites")}
+            >
+              <span className="text-base" aria-hidden>{isFavorite ? "❤" : "♥"}</span>
+              {favoriteLoading ? "…" : isFavorite ? t("removeFromFavorites") : t("addToFavorites")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setReportModalOpen(true)}
+              className="flex items-center gap-1.5 rounded-lg border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/80 px-5 py-2 text-sm font-medium text-[rgb(var(--text))] transition-colors hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
+              aria-label={t("report")}
+            >
+              <span className="text-base" aria-hidden>⚠</span>
+              {t("report")}
+            </button>
+          </div>
+        )}
+
         {/* Left column: product image فقط */}
         <div className={`lg:col-span-4 ${store ? " lg:row-start-2" : ""}`}>
           <div className="overflow-hidden rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] shadow-sm">
@@ -142,7 +219,7 @@ export function ProductDetailContent({
         </div>
 
         {/* Middle column: جدول واحد لكل المعلومات ما عدا الديسكربشن */}
-        <div className={`min-w-0 lg:col-span-5 ${store ? " lg:row-start-2" : ""}`}>
+        <div className={`min-w-0 lg:col-span-4 ${store ? " lg:row-start-2" : ""}`}>
           <div className="mt-4 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card-elevated))]/90 overflow-hidden sm:mt-6">
             <table className="w-full text-base">
               <tbody className="divide-y divide-[rgb(var(--border))]/40">
@@ -243,7 +320,7 @@ export function ProductDetailContent({
                     </div>
                   </div>
                   {/* مربع يحيط بالجدول — إطار فقط بدون خطوط داخل */}
-                  <div className="mt-3 rounded-xl border border-[rgb(var(--border))]/50 px-4 py-3 text-xs sm:text-[0.8125rem] lg:max-w-[95%]">
+                  <div className="mt-3 rounded-xl border border-[rgb(var(--border))]/50 px-4 py-3 text-base lg:max-w-[95%]">
                     <table className="w-full max-w-full border-collapse">
                       <tbody>
                         <tr>
@@ -271,13 +348,13 @@ export function ProductDetailContent({
                   </div>
                   {/* شروط المتجر — نفس ستايل Description */}
                   <div className="mt-4">
-                    <h2 className="w-full rounded-xl border border-[rgb(var(--border))]/35 bg-[rgb(var(--card-elevated))]/90 px-3 py-2 text-sm font-semibold uppercase tracking-wider text-[rgb(var(--muted))] sm:px-4 sm:py-2.5">
+                    <h2 className="w-full rounded-xl border border-[rgb(var(--border))]/35 bg-[rgb(var(--card-elevated))]/90 px-3 py-2.5 text-base font-semibold uppercase tracking-wider text-[rgb(var(--muted))] sm:px-4 sm:py-3">
                       {t("storeTerms")}
                     </h2>
                     {store.store_terms != null && store.store_terms.trim() !== "" ? (
-                      <p className="mt-3 ps-5 whitespace-pre-wrap leading-loose text-[rgb(var(--text))] sm:mt-4 sm:ps-6 sm:text-[0.9375rem]">{store.store_terms}</p>
+                      <p className="mt-3 ps-5 whitespace-pre-wrap leading-loose text-base text-[rgb(var(--text))] sm:mt-4 sm:ps-6">{store.store_terms}</p>
                     ) : (
-                      <p className="mt-3 ps-5 text-sm text-[rgb(var(--muted))] sm:ps-6 sm:text-[0.8125rem]">{t("noStoreTermsYet")}</p>
+                      <p className="mt-3 ps-5 text-base text-[rgb(var(--muted))] sm:ps-6">{t("noStoreTermsYet")}</p>
                     )}
                   </div>
                   {/* تقييمات المتجر — نفس ستايل Description */}
@@ -317,20 +394,20 @@ export function ProductDetailContent({
           </div>
         )}
 
-        {/* صف منفصل: الخط + منتجات من نفس المتجر — عند وصول الخط للشاشة نخفي الشريط */}
+        {/* صف كامل العرض: الخط + منتجات من نفس المتجر — نفس عرض الصفحة الرئيسية، 5 منتجات */}
         {store && store.otherProducts.length > 0 && (
-          <div className="mt-2 min-w-0 lg:col-span-6 lg:row-start-4 sm:mt-3">
-            <div ref={lineSentinelRef} className="relative left-1/2 w-screen max-w-none sm:mt-2" style={{ marginLeft: "-50vw" }} aria-hidden>
+          <div className="mt-2 min-w-0 lg:col-span-12 lg:row-start-4 sm:mt-3">
+            <div className="relative left-1/2 w-screen max-w-none sm:mt-2" style={{ marginLeft: "-50vw" }} aria-hidden>
               <hr className="border-0 border-t border-[rgb(var(--border))]/50" />
             </div>
-            <div className="mt-4 ps-5 sm:ps-6">
-              <p className="mb-2 text-sm font-semibold text-[rgb(var(--text))] sm:text-base">{t("productsFromThisStore")}</p>
-              <div className="flex flex-wrap gap-3">
+            <div className="mt-4 sm:mt-5">
+              <p className="mb-3 text-sm font-semibold text-[rgb(var(--text))] sm:text-base">{t("productsFromThisStore")}</p>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 lg:gap-4">
                 {store.otherProducts.map((p) => (
                   <Link
                     key={p.id}
                     href={`/shop/products/${p.id}`}
-                    className="flex w-[calc(50%-0.375rem)] min-w-0 max-w-[140px] flex-col overflow-hidden rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--card))]/80 transition hover:border-[rgb(var(--border))] hover:shadow sm:max-w-[160px]"
+                    className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--card))]/80 transition hover:border-[rgb(var(--border))] hover:shadow"
                   >
                     <div className="aspect-square w-full overflow-hidden bg-[rgb(var(--card-elevated))]/50">
                       {p.image_url ? (
@@ -339,7 +416,7 @@ export function ProductDetailContent({
                         <span className="flex h-full w-full items-center justify-center text-2xl text-[rgb(var(--muted))]/40" aria-hidden>📦</span>
                       )}
                     </div>
-                    <div className="p-2 min-w-0">
+                    <div className="p-2.5 min-w-0 sm:p-3">
                       <p className="truncate text-xs font-medium text-[rgb(var(--text))] sm:text-sm">{p.name}</p>
                       <p className="mt-0.5 text-xs font-semibold text-[rgb(var(--primary))] sm:text-sm">{Number(p.price).toFixed(2)} {p.currency}</p>
                     </div>
@@ -350,28 +427,22 @@ export function ProductDetailContent({
           </div>
         )}
 
-        {/* Right column: sticky — يبقى في مكانه، يختفي عند وصول خط الريفيو للشاشة */}
-        <div className={`lg:col-span-3 ${store ? " lg:row-start-2 lg:row-span-2" : ""}`}>
-          <div
-            className={`rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] p-5 shadow-lg transition-opacity duration-200 sm:p-6 lg:sticky lg:top-24 lg:w-full lg:max-w-[26rem] ${stickyBarHidden ? "pointer-events-none opacity-0" : ""}`}
-          >
-            {/* المبلغ في صندوق منفصل */}
-            <div className="rounded-xl border border-[rgb(var(--border))]/50 bg-[rgb(var(--card-elevated))]/80 px-5 py-4 text-center sm:px-6 sm:py-4.5">
-              <p className="text-2xl font-bold text-[rgb(var(--primary))] sm:text-3xl">
-                {Number(product.price).toFixed(2)} {product.currency}
-              </p>
-            </div>
+        {/* Right column: sticky through row 2 + row 3 (reviews); stops at end of reviews, then normal flow */}
+        <div className={`lg:col-span-4 ${store ? " lg:row-start-2 lg:row-span-2" : ""}`}>
+          <div className="relative rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] p-7 shadow-lg sm:p-8 lg:sticky lg:top-24 lg:z-20 lg:w-full lg:max-w-[50rem]">
+            {/* المبلغ في زاوية الصندوق */}
+            <p className="absolute top-4 start-7 text-3xl font-bold text-[rgb(var(--primary))] sm:top-5 sm:start-8 sm:text-4xl">
+              {Number(product.price).toFixed(2)} {product.currency}
+            </p>
 
-            <div className="mt-4 sm:mt-5">
-              <label htmlFor="qty-slug" className="mb-2 block text-base font-medium text-[rgb(var(--muted))]">
-                {t("quantity")}
-              </label>
-              <div className="flex w-full items-center gap-2.5">
+            <div className="mt-2 sm:mt-3 pt-10 sm:pt-12">
+              <div dir="ltr" className="flex w-full min-w-[14rem] items-stretch overflow-hidden rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] sm:min-w-[18rem]">
                 <button
                   type="button"
                   aria-label={t("decreaseQuantity")}
+                  disabled={qty <= 1}
                   onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-                  className="flex h-12 w-12 min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/80 text-[rgb(var(--text))] text-xl transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
+                  className="flex h-12 w-12 min-h-[48px] min-w-[48px] shrink-0 items-center justify-center bg-[rgb(var(--card))]/80 text-[rgb(var(--text))] text-xl transition-colors hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[rgb(var(--ring))] disabled:opacity-50 disabled:pointer-events-none"
                 >
                   −
                 </button>
@@ -381,21 +452,28 @@ export function ProductDetailContent({
                   min={1}
                   max={maxQty}
                   value={qty}
-                  onChange={(e) => setQuantity(Math.max(1, Math.min(maxQty, parseInt(e.target.value, 10) || 1)))}
-                  className="h-12 min-h-[48px] min-w-0 flex-1 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] px-3 text-center text-lg font-medium text-[rgb(var(--text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v === "") return;
+                    const n = parseInt(v, 10);
+                    if (!Number.isNaN(n)) setQuantity(Math.max(1, Math.min(maxQty, n)));
+                  }}
+                  className="min-h-[48px] min-w-[4rem] flex-1 w-0 border-0 bg-transparent px-2 text-center text-lg font-medium text-[rgb(var(--text))] focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  aria-label={t("quantity")}
                 />
                 <button
                   type="button"
                   aria-label={t("increaseQuantity")}
+                  disabled={qty >= maxQty}
                   onClick={() => setQuantity((prev) => Math.min(maxQty, prev + 1))}
-                  className="flex h-12 w-12 min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/80 text-[rgb(var(--text))] text-xl transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
+                  className="flex h-12 w-12 min-h-[48px] min-w-[48px] shrink-0 items-center justify-center bg-[rgb(var(--card))]/80 text-[rgb(var(--text))] text-xl transition-colors hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[rgb(var(--ring))] disabled:opacity-50 disabled:pointer-events-none"
                 >
                   +
                 </button>
               </div>
             </div>
 
-            <div className="mt-5 space-y-3 sm:mt-6 sm:space-y-4">
+            <div className="mt-7 space-y-5 sm:mt-8 sm:space-y-6">
               <AddToCartButton
                 product={{
                   id: product.id,
@@ -404,22 +482,111 @@ export function ProductDetailContent({
                   price_iqd: product.price,
                 }}
                 quantity={qty}
-                className="w-full min-h-[52px] rounded-xl bg-[rgb(var(--primary))] px-6 py-4 text-lg font-semibold text-[rgb(var(--bg))] shadow-md transition-all duration-200 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
+                className="w-full min-h-[44px] rounded-xl bg-neutral-800 px-8 py-3 text-base font-semibold text-white shadow-md transition-all duration-200 hover:bg-neutral-700 focus:outline-none focus:ring-2 focus:ring-neutral-500 focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] dark:bg-neutral-700 dark:hover:bg-neutral-600"
               />
               <Link
                 href="/shop/cart"
-                className="flex w-full min-h-[52px] items-center justify-center rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] px-6 py-4 text-lg font-medium text-[rgb(var(--text))] transition-all duration-200 hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
+                className="flex w-full min-h-[44px] items-center justify-center rounded-xl bg-neutral-800 px-8 py-3 text-base font-semibold text-white shadow-md transition-all duration-200 hover:bg-neutral-700 focus:outline-none focus:ring-2 focus:ring-neutral-500 focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))] dark:bg-neutral-700 dark:hover:bg-neutral-600"
               >
                 {t("buyNow")}
               </Link>
             </div>
 
-            <p className="mt-4 text-sm text-[rgb(var(--muted))] sm:mt-5">
+            <p className="mt-6 text-sm text-[rgb(var(--muted))] sm:mt-7">
               {t("protectionText")}
             </p>
+
+            {store && (
+              <Link
+                href={store.sellerId ? `/shop/messages?seller_id=${encodeURIComponent(store.sellerId)}&product_id=${encodeURIComponent(product.id)}` : `/store/${store.slug}`}
+                className="mt-4 flex w-full min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))]/80 px-6 py-3 text-base font-medium text-[rgb(var(--text))] transition-colors hover:bg-[rgb(var(--border))]/15 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 focus:ring-offset-[rgb(var(--bg))]"
+              >
+                {t("contactSeller")}
+              </Link>
+            )}
           </div>
         </div>
       </div>
+
+      {/* نافذة التبليغ عن المنتج */}
+      {reportModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="report-dialog-title"
+          onClick={() => !reportSubmitting && setReportModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-xl border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] p-5 shadow-xl sm:p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="report-dialog-title" className="text-lg font-semibold text-[rgb(var(--text))]">
+              {t("report")}
+            </h2>
+            <p className="mt-1 text-sm text-[rgb(var(--muted))]">
+              {t("reportReasonPlaceholder")}
+            </p>
+            <textarea
+              value={reportReason}
+              onChange={(e) => setReportReason(e.target.value)}
+              placeholder={t("reportReasonPlaceholder")}
+              className="mt-3 w-full min-h-[80px] rounded-lg border border-[rgb(var(--border))]/60 bg-[rgb(var(--bg))] px-3 py-2 text-sm text-[rgb(var(--text))] placeholder:text-[rgb(var(--muted))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))]"
+              disabled={reportSubmitting}
+            />
+            <div className="mt-4 flex flex-wrap gap-2 justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!reportSubmitting) {
+                    setReportModalOpen(false);
+                    setReportReason("");
+                  }
+                }}
+                disabled={reportSubmitting}
+                className="rounded-lg border border-[rgb(var(--border))]/60 px-4 py-2 text-sm font-medium text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 disabled:opacity-50"
+              >
+                {t("cancel")}
+              </button>
+              <button
+                type="button"
+                disabled={reportSubmitting}
+                onClick={async () => {
+                  if (reportSubmitting) return;
+                  setReportSubmitting(true);
+                  try {
+                    const res = await authedFetch("/api/shop/report-product", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ productId: product.id, reason: reportReason || undefined }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok && data?.success) {
+                      setReportSuccess(true);
+                      setReportModalOpen(false);
+                      setReportReason("");
+                    }
+                  } finally {
+                    setReportSubmitting(false);
+                  }
+                }}
+                className="rounded-lg bg-[rgb(var(--primary))] px-4 py-2 text-sm font-medium text-[rgb(var(--bg))] hover:opacity-90 disabled:opacity-50"
+              >
+                {reportSubmitting ? "…" : t("submitReport")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {reportSuccess && (
+        <div
+          role="status"
+          className="fixed bottom-4 left-4 right-4 z-50 rounded-lg border border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] px-4 py-3 text-sm text-[rgb(var(--text))] shadow-lg sm:left-auto sm:right-4 sm:max-w-sm"
+        >
+          {t("reportSubmitted")}
+        </div>
+      )}
     </div>
   );
 }

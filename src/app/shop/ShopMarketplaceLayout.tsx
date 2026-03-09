@@ -170,11 +170,11 @@ export function ShopMarketplaceLayout({
         />
       </FiltersDrawer>
 
-      {/* Centered container: max-w-7xl, dense desktop marketplace */}
-      <div className="mx-auto w-full max-w-7xl text-[rgb(var(--text))]">
+      {/* Centered container: slightly wider than 7xl for body area */}
+      <div className="mx-auto w-full max-w-[84rem] text-[rgb(var(--text))]">
         {/* Hero: large title + sort/Apply/Clear */}
-        <section aria-label={t(titleKey)} className="sticky top-[3.25rem] z-20 -mx-4 border-b border-[rgb(var(--border))] bg-[rgb(var(--bg))] px-4 py-4 shadow-[0_1px_0_0_rgb(var(--border))] sm:mx-0 sm:px-0 md:py-5 lg:py-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <section aria-label={t(titleKey)} className="sticky top-[3.5rem] z-20 -mx-4 border-b border-[rgb(var(--border))] bg-[rgb(var(--bg))] px-4 py-3 shadow-[0_1px_0_0_rgb(var(--border))] sm:mx-0 sm:px-0 md:py-4 lg:py-5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <h1 className="font-sans text-[1.25rem] font-semibold tracking-tight text-[rgb(var(--text))] sm:text-2xl md:text-3xl lg:text-4xl">
               {t(titleKey)}
             </h1>
@@ -241,7 +241,7 @@ export function ShopMarketplaceLayout({
         </section>
 
         {/* شريط البحث منفصل عن الشريط الجانبي — نفس الحجم */}
-        <div className="w-full pt-3 md:pt-4">
+        <div className="w-full pt-2 md:pt-3">
           <label htmlFor="shop-search" className="sr-only">{t("search")}</label>
           <input
             id="shop-search"
@@ -261,13 +261,13 @@ export function ShopMarketplaceLayout({
         </div>
 
         {/* Sidebar | product grid */}
-        <div className="flex w-full flex-col gap-3 pt-3 md:flex-row md:gap-0 md:pt-4">
+        <div className="flex w-full flex-col gap-2 pt-2 md:flex-row md:gap-0 md:pt-3">
           <aside className="hidden w-[200px] shrink-0 border-r border-[rgb(var(--border))]/60 bg-[rgb(var(--card))] px-2.5 py-3 md:block">
             <SidebarFilters stores={stores} initialFilters={initialFilters} onApplyFilters={handleApplyFilters} />
           </aside>
           {/* Products section: مرفوع لأعلى — الشريط الجانبي دون تغيير */}
-          <div className="min-w-0 flex-1 bg-[rgb(var(--bg))] -mt-6 pt-0 pb-2 md:-mt-8 md:pb-3 md:ps-5">
-            <div className="mb-3 w-full rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--card-elevated))] px-3 py-1.5 md:px-4 md:py-2">
+          <div className="min-w-0 flex-1 bg-[rgb(var(--bg))] -mt-4 pt-0 pb-3 md:-mt-6 md:pb-4 md:ps-5">
+            <div className="mb-4 w-full rounded-lg border border-[rgb(var(--border))] bg-[rgb(var(--card-elevated))] px-3 py-1.5 md:px-4 md:py-2">
               <span className="block text-center text-[0.75rem] font-bold text-[rgb(var(--text))] md:text-sm">
                 {t(titleKey)}
               </span>

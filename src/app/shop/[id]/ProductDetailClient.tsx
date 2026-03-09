@@ -225,7 +225,8 @@ export function ProductDetailClient({ data }: { data: Data }) {
     refetchEligibility();
   };
 
-  const maxQty = outOfStock ? 0 : (unlimited ? 99 : Math.max(1, stock ?? 1));
+  const MAX_QTY_PER_PRODUCT = 5;
+  const maxQty = outOfStock ? 0 : Math.min(MAX_QTY_PER_PRODUCT, unlimited ? 99 : Math.max(1, stock ?? 1));
   const [quantity, setQuantity] = useState(1);
   const qty = Math.max(1, Math.min(maxQty, quantity));
 

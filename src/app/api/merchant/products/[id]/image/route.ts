@@ -6,7 +6,8 @@ import {
   getSupabaseUser,
 } from "@/lib/supabase-server";
 
-const MAX_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
+const MAX_SIZE_BYTES = 2 * 1024 * 1024; // 2MB — قواعد الشراء
+const MAX_IMAGES_PER_PRODUCT = 3;
 const ALLOWED_MIMES = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp"]);
 const EXT_BY_MIME: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -70,7 +71,18 @@ export async function POST(request: Request, context: RouteContext) {
       return jsonError("Allowed types: jpg, jpeg, png, webp", 400);
     }
     if (file.size > MAX_SIZE_BYTES) {
-      return jsonError("File too large (max 2MB)", 400);
+      return jsonError("File too large (max 2MB per image)", 400);
+    }
+
+    const { count, error: countErr } = await supabase
+      .from("product_images")
+      .select("id", { count: "exact", head: true })
+      .eq("product_id", productId);
+    if (countErr) {
+      return jsonError("Failed to check images", 500, normalizeSupabaseError(countErr));
+    }
+    if ((count ?? 0) >= MAX_IMAGES_PER_PRODUCT) {
+      return jsonError(`Max ${MAX_IMAGES_PER_PRODUCT} images per product (2MB each)`, 400);
     }
 
     const ext = EXT_BY_MIME[mime] ?? "jpg";
@@ -88,16 +100,29 @@ export async function POST(request: Request, context: RouteContext) {
     const { data: urlData } = supabase.storage.from("product-images").getPublicUrl(path);
     const imageUrl = urlData?.publicUrl ?? "";
 
-    const { error: updateError } = await supabase
-      .from("products")
-      .update({ image_url: imageUrl, image_path: path })
-      .eq("id", productId);
+    const position = (count ?? 0);
+    const { data: newRow, error: insertErr } = await supabase
+      .from("product_images")
+      .insert({ product_id: productId, image_url: imageUrl, image_path: path, position })
+      .select("id, image_url")
+      .single();
 
-    if (updateError) {
-      return jsonError("Failed to update product", 500, normalizeSupabaseError(updateError));
+    if (insertErr) {
+      return jsonError("Failed to save image", 500, normalizeSupabaseError(insertErr));
     }
 
-    return NextResponse.json({ success: true, image_url: imageUrl });
+    const { data: firstImg } = await supabase
+      .from("product_images")
+      .select("image_url")
+      .eq("product_id", productId)
+      .order("position", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (firstImg?.image_url) {
+      await supabase.from("products").update({ image_url: firstImg.image_url }).eq("id", productId);
+    }
+
+    return NextResponse.json({ success: true, image_url: imageUrl, image_id: newRow?.id });
   } catch (err) {
     const debug =
       err instanceof Error ? { message: err.message, stack: err.stack } : String(err);
@@ -133,7 +158,7 @@ export async function DELETE(request: Request, context: RouteContext) {
 
     const { data: product, error: productError } = await supabase
       .from("products")
-      .select("id, store_id, image_path")
+      .select("id, store_id")
       .eq("id", productId)
       .maybeSingle();
 
@@ -144,20 +169,58 @@ export async function DELETE(request: Request, context: RouteContext) {
       return jsonError("Product not found", 404);
     }
 
-    const imagePath = (product as { image_path?: string | null }).image_path;
+    const body = await request.json().catch(() => ({}));
+    const imageId = typeof body?.image_id === "string" ? body.image_id.trim() : null;
 
-    const { error: updateError } = await supabase
+    let toDelete: { id: string; image_path: string | null }[] = [];
+    if (imageId) {
+      const { data: row } = await supabase
+        .from("product_images")
+        .select("id, image_path")
+        .eq("id", imageId)
+        .eq("product_id", productId)
+        .maybeSingle();
+      if (row) toDelete = [row as { id: string; image_path: string | null }];
+    } else {
+      const { data: rows } = await supabase
+        .from("product_images")
+        .select("id, image_path")
+        .eq("product_id", productId)
+        .order("position", { ascending: true })
+        .limit(1);
+      toDelete = (rows ?? []) as { id: string; image_path: string | null }[];
+    }
+
+    if (toDelete.length === 0) {
+      await supabase.from("products").update({ image_url: null, image_path: null }).eq("id", productId);
+      return NextResponse.json({ success: true });
+    }
+
+    const { error: delErr } = await supabase
+      .from("product_images")
+      .delete()
+      .in("id", toDelete.map((r) => r.id));
+
+    if (delErr) {
+      return jsonError("Failed to remove image", 500, normalizeSupabaseError(delErr));
+    }
+
+    for (const r of toDelete) {
+      if (r.image_path) await supabase.storage.from("product-images").remove([r.image_path]);
+    }
+
+    const { data: firstRemaining } = await supabase
+      .from("product_images")
+      .select("image_url")
+      .eq("product_id", productId)
+      .order("position", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    await supabase
       .from("products")
-      .update({ image_url: null, image_path: null })
+      .update({ image_url: firstRemaining?.image_url ?? null })
       .eq("id", productId);
-
-    if (updateError) {
-      return jsonError("Failed to clear image", 500, normalizeSupabaseError(updateError));
-    }
-
-    if (imagePath) {
-      await supabase.storage.from("product-images").remove([imagePath]);
-    }
 
     return NextResponse.json({ success: true });
   } catch (err) {

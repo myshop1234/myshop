@@ -604,7 +604,7 @@ export default function MerchantProductsPage() {
                     )}
                   </div>
                 </div>
-                <p className="mt-1 text-xs text-[rgb(var(--muted))]">JPG, PNG or WebP, max 2MB</p>
+                <p className="mt-1 text-xs text-[rgb(var(--muted))]">Max 3 images per product, 2MB each. JPG, PNG or WebP.</p>
               </div>
             )}
             <form onSubmit={handleSubmit} className="space-y-4">

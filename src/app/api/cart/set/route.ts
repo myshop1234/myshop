@@ -12,7 +12,8 @@ import {
 } from "@/lib/supabase-server";
 import { NextResponse } from "next/server";
 
-const QUANTITY_MAX = 10000;
+/** قواعد الشراء: أقصى عدد قطع لكل منتج */
+const QUANTITY_MAX_PER_PRODUCT = 5;
 
 export async function POST(request: Request) {
   try {
@@ -38,8 +39,8 @@ export async function POST(request: Request) {
     if (!isValidUUID(productId)) {
       return jsonError("productId must be a valid UUID", 400);
     }
-    if (!Number.isInteger(quantity) || quantity < 0 || quantity > QUANTITY_MAX) {
-      return jsonError(`quantity must be an integer between 0 and ${QUANTITY_MAX}`, 400);
+    if (!Number.isInteger(quantity) || quantity < 0 || quantity > QUANTITY_MAX_PER_PRODUCT) {
+      return jsonError(`quantity must be between 0 and ${QUANTITY_MAX_PER_PRODUCT} per product`, 400);
     }
 
     const supabase = createSupabaseServerClient(token);

@@ -37,12 +37,12 @@ async function getProductWithStore(id: string) {
   const storeId = (product as { store_id: string }).store_id;
   const productId = (product as { id: string }).id;
   const [storeResult, storeRating, storeSalesCount, storeStats, storeReviewsRes, storeOtherRes] = await Promise.all([
-    supabase.from("stores").select("id, name, slug, is_verified, logo_url, store_terms").eq("id", storeId).maybeSingle(),
+    supabase.from("stores").select("id, owner_id, name, slug, is_verified, logo_url, store_terms").eq("id", storeId).maybeSingle(),
     getStoreRating(storeId),
     getStoreSalesCount(storeId),
     supabase.rpc("get_store_stats", { p_store_id: storeId }).then((r) => r.data as { products_count?: number; disputes_count?: number } | null),
     supabase.from("store_reviews").select("rating, comment, created_at").eq("store_id", storeId).order("created_at", { ascending: false }).limit(10),
-    supabase.from("products").select("id, name, price, currency, image_url, product_type").eq("store_id", storeId).eq("is_active", true).neq("id", productId).limit(6),
+    supabase.from("products").select("id, name, price, currency, image_url, product_type").eq("store_id", storeId).eq("is_active", true).neq("id", productId).limit(10),
   ]);
   const store = storeResult.data;
   const stats = storeStats ?? {};
@@ -67,6 +67,7 @@ async function getProductWithStore(id: string) {
     store: store
       ? {
           id: store.id,
+          owner_id: (store as { owner_id?: string }).owner_id ?? null,
           name: store.name,
           slug: store.slug,
           is_verified: (store as { is_verified?: boolean }).is_verified ?? false,
@@ -134,7 +135,7 @@ export default async function ProductPage({
         delivery_automatic: product.delivery_automatic ?? null,
         delivery_method: product.delivery_method ?? null,
       }}
-      store={store ? { name: store.name, slug: store.slug, is_verified: store.is_verified, logo_url: store.logo_url ?? null, rating: storeRating!, salesCount: storeSalesCount, productsCount: storeProductsCount, disputesCount: storeDisputesCount, store_terms: store.store_terms ?? null, reviewsLatest: storeReviewsLatest, otherProducts: storeOtherProducts } : null}
+      store={store ? { sellerId: store.owner_id ?? null, name: store.name, slug: store.slug, is_verified: store.is_verified, logo_url: store.logo_url ?? null, rating: storeRating!, salesCount: storeSalesCount, productsCount: storeProductsCount, disputesCount: storeDisputesCount, store_terms: store.store_terms ?? null, reviewsLatest: storeReviewsLatest, otherProducts: storeOtherProducts } : null}
     />
     </>
   );

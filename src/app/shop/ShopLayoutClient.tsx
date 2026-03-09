@@ -110,11 +110,11 @@ export function ShopLayoutClient({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="font-sans flex min-h-screen flex-col bg-[rgb(var(--bg))] min-w-0 overflow-x-hidden antialiased" dir={dir}>
+    <div className="font-sans flex min-h-screen flex-col bg-[rgb(var(--bg))] min-w-0 overflow-x-clip antialiased" dir={dir}>
       {/* Dense dark marketplace header — single bar, logo | search | nav | points | icons | store/orders */}
       <header className="shop-header sticky top-0 z-30 border-b border-[rgb(var(--border))] bg-[rgb(var(--header-bg))] text-[rgb(var(--header-text))]">
-        {/* Top bar: logo | search | utility + actions — single baseline, RTL-safe */}
-        <div className="flex min-h-12 w-full min-w-0 flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-5 sm:py-3 md:px-6">
+        {/* Top bar: slightly wider than body */}
+        <div className="mx-auto flex min-h-10 w-full max-w-[92rem] min-w-0 flex-col gap-2 px-4 py-2 sm:flex-row sm:items-center sm:gap-4 sm:py-2 md:px-6">
           <Link href="/shop" className="flex shrink-0 items-center text-lg font-bold leading-none tracking-tight text-[rgb(var(--text))] transition-opacity hover:opacity-90 sm:text-xl">
             MyShop
           </Link>
@@ -204,58 +204,53 @@ export function ShopLayoutClient({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </div>
-        {/* Secondary nav — same baseline, RTL-safe spacing */}
-        <div className="flex min-h-9 min-w-0 flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[rgb(var(--border))]/60 bg-[rgb(var(--bg))]/80 px-4 py-2 md:px-6">
+        {/* Secondary nav — slightly wider than body */}
+        <div className="mx-auto flex min-h-8 min-w-0 max-w-[92rem] flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[rgb(var(--border))]/60 bg-[rgb(var(--bg))]/80 px-4 py-1.5 md:px-6">
           <nav className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1 sm:gap-x-2" aria-label="Shop navigation">
-            <button type="button" className="flex h-8 items-center gap-1 rounded-md px-2.5 py-1.5 text-sm font-normal leading-none text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
+            <button type="button" className="flex h-8 items-center gap-1 rounded-md px-2.5 py-1.5 text-[0.9375rem] font-normal leading-none text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
               <IconMenu className="h-3.5 w-3.5 shrink-0 text-[rgb(var(--muted))]" />
               {t("categories")}
               <IconChevronDown className="h-2.5 w-2.5 shrink-0 text-[rgb(var(--muted))]" />
             </button>
-            <Link href="/shop" className={`flex h-8 items-center rounded-md px-2.5 py-1.5 text-sm leading-none hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset ${isShopHome ? "bg-[rgb(var(--border))]/10 font-semibold text-[rgb(var(--text))]" : "font-normal text-[rgb(var(--text))]"}`} aria-current={isShopHome ? "page" : undefined}>
+            <Link href="/shop" className={`flex h-8 items-center rounded-md px-2.5 py-1.5 text-[0.9375rem] leading-none hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset ${isShopHome ? "bg-[rgb(var(--border))]/10 font-semibold text-[rgb(var(--text))]" : "font-normal text-[rgb(var(--text))]"}`} aria-current={isShopHome ? "page" : undefined}>
               {t("allProducts")}
             </Link>
-            <Link href="/apply-merchant" className="flex h-8 items-center rounded-md px-2.5 py-1.5 text-sm font-normal leading-none text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
+            <Link href="/apply-merchant" className="flex h-8 items-center rounded-md px-2.5 py-1.5 text-[0.9375rem] font-normal leading-none text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
               {t("sellOnShop")}
             </Link>
-            <Link href="/shop" className="flex h-8 items-center gap-1 rounded-md px-2.5 py-1.5 text-sm font-normal leading-none text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
+            <Link href="/shop" className="flex h-8 items-center gap-1 rounded-md px-2.5 py-1.5 text-[0.9375rem] font-normal leading-none text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
               {t("support")}
               <IconChevronDown className="h-2.5 w-2.5 shrink-0 text-[rgb(var(--muted))]" />
             </Link>
-            <Link href="/shop" className="flex h-8 items-center gap-1 rounded-md px-2.5 py-1.5 text-sm font-normal leading-none text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
+            <Link href="/shop" className="flex h-8 items-center gap-1 rounded-md px-2.5 py-1.5 text-[0.9375rem] font-normal leading-none text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
               {t("others")}
               <IconChevronDown className="h-2.5 w-2.5 shrink-0 text-[rgb(var(--muted))]" />
             </Link>
           </nav>
           <div className="flex items-center gap-x-1 sm:gap-x-2">
-            <Link href="/shop" className="flex h-8 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-normal leading-none text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center">
-                <IconStore className="h-3.5 w-3.5" />
-              </span>
-              {t("store")}
+            <Link href="/merchant/store" className="flex h-8 items-center rounded-md px-2.5 py-1.5 text-[0.9375rem] font-normal leading-none text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
+              {t("myStore")}
             </Link>
-            <Link href="/orders" className="flex h-8 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-normal leading-none text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center">
-                <IconOrders className="h-3.5 w-3.5" />
-              </span>
+            <Link href="/orders" className="flex h-8 items-center rounded-md px-2.5 py-1.5 text-[0.9375rem] font-normal leading-none text-[rgb(var(--text))] hover:bg-[rgb(var(--border))]/15 focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-inset">
               {t("myOrders")}
             </Link>
           </div>
         </div>
       </header>
-      <main className="relative z-10 w-full min-w-0 flex-1 px-4 pt-3 pb-6 sm:px-5 sm:pt-4 md:px-6 md:pt-4 md:pb-8">{children}</main>
+      <main className="relative z-10 w-full min-w-0 flex-1 px-4 pt-2 pb-6 sm:px-5 sm:pt-3 md:px-6 md:pt-3 md:pb-8">{children}</main>
       <footer className="border-t border-[rgb(var(--border))]/80 bg-[rgb(var(--card))] text-[rgb(var(--text))]">
         <div className="w-full px-4 py-8 sm:px-6">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-xl font-bold">MyShop</p>
-              <p className="mt-1 text-sm text-[rgb(var(--muted))]">{t("shopSubtitle")}</p>
             </div>
             <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
               <Link href="/shop" className="text-[rgb(var(--muted))] transition-colors duration-200 hover:text-[rgb(var(--text))]">{t("home")}</Link>
-              <Link href="/shop?category=MOBILE" className="text-[rgb(var(--muted))] transition-colors duration-200 hover:text-[rgb(var(--text))]">{t("mobiles")}</Link>
-              <Link href="/shop?category=ACCESSORY" className="text-[rgb(var(--muted))] transition-colors duration-200 hover:text-[rgb(var(--text))]">{t("accessories")}</Link>
               <Link href="/shop/cart" className="text-[rgb(var(--muted))] transition-colors duration-200 hover:text-[rgb(var(--text))]">{t("cart")}</Link>
+              <Link href="/about" className="text-[rgb(var(--muted))] transition-colors duration-200 hover:text-[rgb(var(--text))]">{t("navAbout")}</Link>
+              <Link href="/contact" className="text-[rgb(var(--muted))] transition-colors duration-200 hover:text-[rgb(var(--text))]">{t("navContact")}</Link>
+              <Link href="/terms" className="text-[rgb(var(--muted))] transition-colors duration-200 hover:text-[rgb(var(--text))]">{t("navTerms")}</Link>
+              <Link href="/privacy" className="text-[rgb(var(--muted))] transition-colors duration-200 hover:text-[rgb(var(--text))]">{t("navPrivacy")}</Link>
             </nav>
           </div>
           <div className="mt-6 border-t border-[rgb(var(--border))] pt-6 text-center text-sm text-[rgb(var(--muted))]">

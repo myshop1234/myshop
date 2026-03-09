@@ -31,10 +31,11 @@ export async function POST(request: Request) {
     }
     const productId = productIdRaw;
 
+    const MAX_QTY_PER_PRODUCT = 5;
     const rawQty = body?.quantity;
     const qtyNum = Number(rawQty);
-    if (!Number.isInteger(qtyNum) || qtyNum < 1 || qtyNum > 10000) {
-      return jsonError("quantity must be a positive integer between 1 and 10000", 400);
+    if (!Number.isInteger(qtyNum) || qtyNum < 1 || qtyNum > MAX_QTY_PER_PRODUCT) {
+      return jsonError(`quantity must be between 1 and ${MAX_QTY_PER_PRODUCT} per product`, 400);
     }
     const delta = qtyNum;
 
@@ -116,10 +117,22 @@ export async function POST(request: Request) {
       }
     }
 
+    const { data: existingItem } = await supabase
+      .from("cart_items")
+      .select("quantity")
+      .eq("cart_id", cartId)
+      .eq("product_id", productId)
+      .maybeSingle();
+    const currentQty = (existingItem as { quantity?: number } | null)?.quantity ?? 0;
+    const cappedDelta = Math.min(delta, Math.max(0, MAX_QTY_PER_PRODUCT - currentQty));
+    if (cappedDelta <= 0) {
+      return NextResponse.json({ success: true, quantity: currentQty, capped: true });
+    }
+
     const { data: rpcQty, error: rpcError } = await supabase.rpc("cart_add_item", {
       p_cart_id: cartId,
       p_product_id: productId,
-      p_delta: delta,
+      p_delta: cappedDelta,
     });
 
     if (rpcError) {
